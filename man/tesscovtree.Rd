@@ -13,7 +13,7 @@ tesscovtree(
   covrangey,
   listcovariates,
   minpts = 500,
-  minvol = 100,
+  minvol = -1,
   mtry = 1,
   randmtry = FALSE,
   score = "lcv",

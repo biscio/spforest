@@ -9,7 +9,7 @@ spforest(
   listcovariates = NULL,
   Ntree = 10,
   minpts = spatstat.geom::npoints(X)/10,
-  minarea = spatstat.geom::area(X)/1000,
+  minarea = -1,
   mtry = floor(0.7 * length(listcovariates)),
   randmtry = FALSE,
   p = 0,

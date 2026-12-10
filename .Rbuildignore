@@ -8,3 +8,4 @@
 ^LICENSE\.md$
 ^rawdata/$
 ^README\.Rmd$
+^\.posit/assistant$

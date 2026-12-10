@@ -4,7 +4,16 @@
 #' @param Ntree A positive integer.
 #' The number of trees in the random intensity forest.
 #' @param verbose If TRUE, display progress bar.
-#' @param parallel Check if future::plan has been called.
+#' @param parallel Controls parallelism and random-seed handling for generating trees.
+#'   If \code{FALSE}, trees are fitted sequentially with \code{\link[base]{lapply}},
+#'   regardless of any \code{\link[future]{plan}} that may be active.
+#'   Any other value enables parallel tree generation via
+#'   \code{\link[future.apply]{future_lapply}} and is passed directly as its
+#'   \code{future.seed} argument.
+#'   When \code{parallel != FALSE}, a parallel backend \strong{must} have been
+#'   registered beforehand with \code{\link[future]{plan}} (e.g.
+#'   \code{future::plan("multisession", workers = N)}), otherwise the function
+#'   returns an error.
 #'
 #' @details
 #' This function compute a random intensity forest
@@ -37,77 +46,20 @@ tessforest <- function(X,
     gamma <- gamma_choice(X)
   }
 
+  listtree <- run_forest_trees(
+    x = seq_len(Ntree),
+    tree_fun = function(i) {
+      tesstree(
+        X = X,
+        gamma = gamma,
+        dimyx = dimyx,
+        test.connected = test.connected
+      )
+    },
+    parallel = parallel,
+    verbose = verbose
+  )
 
-
-  if (parallel & is(future::plan(), "sequential")) {
-    stop('"parallel = T" but no parallel backend has been set with future::plan. To enable parallelism, we rely on the package future which allows for a fine control of the parallism backend: https://future.futureverse.org/index.html. Adding "future::plan("multisession", workers = N)" before the function, where N is the desired number of cores to use, will work in most cases.')
-  }
-
-  if (!parallel & !is(future::plan(), "sequential")) {
-    message('"parallel=F" but a parallel backend with future::plan has been detected. No parallelism will be applied. Consider "parallel = T” to enable parallelism.')
-    if (verbose) {
-      progressr::handlers(global = TRUE)
-      forestpgr <- function(x) {
-        p <- progressr::progressor(along = x)
-        lapply(x, FUN = function(i) {
-          output <- tesstree(
-            X = X,
-            gamma = gamma,
-            dimyx = dimyx,
-            test.connected = test.connected
-          )
-          p(sprintf("x=%g", x))
-          output
-        })
-      }
-      listtree <- forestpgr(x = 1:Ntree)
-      progressr::handlers(global = FALSE)
-    } else {
-      listtree <- lapply(1:Ntree, FUN = function(i) {
-        tesstree(
-          X = X,
-          gamma = gamma,
-          dimyx = dimyx,
-          test.connected = test.connected
-        )
-      })
-    }
-  }
-
-  if (parallel | is(future::plan(), "sequential")) {
-    seedparallel <- TRUE
-    if (is(future::plan(), "sequential")) {
-      seedparallel <- NULL
-    }
-
-    if (verbose) {
-      progressr::handlers(global = TRUE)
-      forestpgr <- function(x) {
-        p <- progressr::progressor(along = x)
-        future.apply::future_lapply(x, FUN = function(i) {
-          output <- tesstree(
-            X = X,
-            gamma = gamma,
-            dimyx = dimyx,
-            test.connected = test.connected
-          )
-          p(sprintf("x=%g", x))
-          output
-        }, future.seed = seedparallel)
-      }
-      listtree <- forestpgr(x = 1:Ntree)
-      progressr::handlers(global = FALSE)
-    } else {
-      listtree <- future.apply::future_lapply(1:Ntree, FUN = function(i) {
-        tesstree(
-          X = X,
-          gamma = gamma,
-          dimyx = dimyx,
-          test.connected = test.connected
-        )
-      }, future.seed = seedparallel)
-    }
-  }
   listim <- lapply(listtree, FUN = function(i) i$intensityim)
   listtess <- lapply(listtree, FUN = function(i) i$intensitytess)
 
@@ -324,60 +276,12 @@ tesscovforest <- function(X,
   }
 
 
-  ### Start handling parallelism - HERE 26/06 TODO
-
-  if (!is_valid_future_seed(parallel)) {
-    stop('"parallel" must have the same form as the argument "future.seed" of the package "future.apply", for example an integer, a valid l\'Ecuyer seed, TRUE or FALSE.')
-  }
-
-
-  if (parallel == FALSE) {
-    if (!is(future::plan(), "sequential")) {
-      message('"parallel=F" but a parallel backend with future::plan has been detected. No parallelism will be applied. Consider "parallel = T” to enable parallelism.')
-    }
-
-    if (verbose) {
-      progressr::handlers(global = TRUE)
-      forestpgr <- function(x) {
-        p <- progressr::progressor(along = x)
-        lapply(x, FUN = function(i) {
-          output <- plantingtree(i)
-          p(sprintf("x=%g", x))
-          output
-        })
-      }
-      treeinforest <- forestpgr(x = 1:Ntree)
-      progressr::handlers(global = FALSE)
-    } else {
-      treeinforest <- lapply(1:Ntree,
-        FUN = plantingtree
-      )
-    }
-  } else {
-    if (is(future::plan(), "sequential")) {
-      stop('"parallel != F" but no parallel backend has been set with future::plan. To enable parallelism, we rely on the package future which allows for a fine control of the parallism backend: https://future.futureverse.org/index.html. Adding "future::plan("multisession", workers = N)" before the function, where N is the desired number of cores to use, will work in most cases.')
-    }
-    
-    if (verbose) {
-      progressr::handlers(global = TRUE)
-      forestpgr <- function(x) {
-        p <- progressr::progressor(along = x)
-        future.apply::future_lapply(x, FUN = function(i) {
-          output <- plantingtree(i)
-          p(sprintf("x=%g", x))
-          output
-        }, future.seed = parallel)
-      }
-      treeinforest <- forestpgr(x = 1:Ntree)
-      progressr::handlers(global = FALSE)
-    } else {
-      treeinforest <- future.apply::future_lapply(1:Ntree,
-                                                  FUN = plantingtree,
-                                                  future.seed = parallel
-      )
-    }
-  }
-  ### End handling parallelism
+  treeinforest <- run_forest_trees(
+    x = seq_len(Ntree),
+    tree_fun = plantingtree,
+    parallel = parallel,
+    verbose = verbose
+  )
 
   # Computation of the image
   list_im <- lapply(treeinforest, FUN = function(i) {

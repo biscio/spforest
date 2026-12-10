@@ -178,8 +178,3 @@ A <- tesscovtree(
 B <- format(object.size(A), units = "Mb")
 expect_true(as.numeric(gsub(" Mb", "", B)) < 4)
 
-
-
-# Test for tesstree ----
-
-# TODO

@@ -1,4 +1,4 @@
-# Test tesscovforest ---- 
+# Test tesscovforest ----
 
 expect_silent(
   forest <- tesscovforest(
@@ -32,8 +32,8 @@ expect_silent(
 )
 expect_length(forest2$trees, 2)
 
-expect_silent(merge(x=forest, y=forest2))
-expect_length(merge(x=forest, y=forest2)$trees, 5)
+expect_silent(merge(x = forest, y = forest2))
+expect_length(merge(x = forest, y = forest2)$trees, 5)
 
 expect_equal(forest$X, spatstat.data::bei)
 
@@ -46,9 +46,9 @@ expect_equal(forest$mtry, 1 / 3)
 
 expect_silent(
   imtrees <- lapply(forest$trees,
-                    FUN = function(i) {
-                      i$im
-                    }
+    FUN = function(i) {
+      i$im
+    }
   )
 )
 
@@ -60,16 +60,16 @@ expect_true(spatstat.geom::is.im(imforest))
 
 
 expect_silent(
-  outputoob <- OOBscr(forest=forest)
+  outputoob <- OOBscr(forest = forest)
 )
 
-expect_inherits(current=OOBscr(forest=forest), class="numeric")
+expect_inherits(current = OOBscr(forest = forest), class = "numeric")
 
 
 A <- tesscovforest(
   X = spatstat.data::bei,
-  listcovariates = lapply(beisoilres, FUN=function(i){
-    as.im(i, dimyx=c(10,20))
+  listcovariates = lapply(beisoilres, FUN = function(i) {
+    as.im(i, dimyx = c(10, 20))
   }),
   Ntree = 10,
   minpts = 100,
@@ -78,17 +78,21 @@ A <- tesscovforest(
   parallel = FALSE
 )
 B <- format(object.size(A), units = "Mb")
-expect_true(as.numeric(gsub(" Mb", "",B)) < 2.3)
+expect_true(as.numeric(gsub(" Mb", "", B)) < 2.3)
 
 
 expect_inherits(
-  OOBoptim(X = spatstat.data::bei, 
-           listcovariates = spatstat.data::bei.extra, 
-           params = list(Ntree = 5,
-                         mtry = 2, 
-                         minpts = c(500,800),
-                         minvol = 50000),
-           parallel = FALSE),
-  class="data.frame"
+  OOBoptim(
+    X = spatstat.data::bei,
+    listcovariates = spatstat.data::bei.extra,
+    params = list(
+      Ntree = 5,
+      mtry = 2,
+      minpts = c(500, 800),
+      minvol = 50000
+    ),
+    parallel = FALSE
+  ),
+  class = "data.frame"
 )
 

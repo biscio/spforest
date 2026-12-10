@@ -65,7 +65,7 @@ tesstree <- function(X,
 
   del <- spatstat.geom::dirichlet(tess.points) # associated tessellation
   tmp <- spatstat.geom::intersect.tess(del, wind) # intersected with the windows
-  tmp0 = tmp
+  tmp0 <- tmp
   if (test.connected) {
     tmp <- spatstat.geom::connected(tmp)
   }
@@ -75,16 +75,12 @@ tesstree <- function(X,
   # mX <- marks(cut(X, tmp)) ## the alternative is very slightly quicker
   mX <- tileindex(X$x, X$y, tmp)
 
-  ptintess <- c()
-  if (test.connected) {
-    for (i in levels(tmp$image)) {
-      ptintess <- c(ptintess, sum(mX == i, na.rm = TRUE))
-    }
-  } else {
-    for (i in names(tmp$tiles)) {
-      ptintess <- c(ptintess, sum(mX == i, na.rm = TRUE))
-    }
-  }
+  tile_ids <- if (test.connected) levels(tmp$image) else names(tmp$tiles)
+  ptintess <- vapply(
+    tile_ids,
+    FUN = function(i) sum(mX == i, na.rm = TRUE),
+    FUN.VALUE = integer(1)
+  )
   return(list(intensityim = as.im(tmp, values = ptintess / delarea, dimyx = dimyx),
               intensitytess = tmp0))
 }
@@ -179,7 +175,7 @@ tesscovtree <- function(X,
                         minpts = 500,
                         minvol = -1,
                         mtry = 1,
-                        randmtry = FALSE, 
+                        randmtry = FALSE,
                         score = "lcv",
                         threshold = spatstat.geom::area(X) / 1e4,
                         inforest = F) {
@@ -189,22 +185,13 @@ tesscovtree <- function(X,
     }
   )
 
-  root <- list(
+  root <- new_node(
     nodeID = 1,
     nodeCov = vecval,
     nodeValpts = valpts,
-    left_daughter = NA,
-    right_daughter = NA,
     nX = spatstat.geom::npoints(X),
     areaX = spatstat.geom::area(X$window),
-    split_var = NA,
-    split_val = NA,
-    status = 1,
-    intensity_pred = spatstat.geom::npoints(X) / spatstat.geom::area(X$window),
-    already_split = FALSE,
-    whystop = NULL,
-    scrsplit = NA,
-    scrdcr = NA
+    intensity_pred = spatstat.geom::npoints(X) / spatstat.geom::area(X$window)
   )
 
   # Check if there is something to do on the initial point pattern.
@@ -285,40 +272,22 @@ tesscovtree <- function(X,
         areasub <- (areapixel * sum(!is.na(res.split$sublevels[[res.split$split_var]])))
         areasup <- (areapixel * sum(!is.na(res.split$suplevels[[res.split$split_var]])))
 
-        childleft <- list(
+        childleft <- new_node(
           nodeID = knew + 1,
           nodeCov = res.split$sublevels,
           nodeValpts = res.split$valptssub,
           nX = res.split$nsub,
           areaX = areasub,
-          left_daughter = NA,
-          right_daughter = NA,
-          split_var = NA,
-          split_val = NA,
-          status = 1,
-          intensity_pred = res.split$nsub / areasub,
-          already_split = FALSE,
-          whystop = NULL,
-          scrsplit = NA,
-          scrdcr = NA
+          intensity_pred = res.split$nsub / areasub
         )
 
-        childright <- list(
+        childright <- new_node(
           nodeID = knew + 2,
           nodeCov = res.split$suplevels,
           nodeValpts = res.split$valptssup,
           nX = res.split$nsup,
           areaX = areasup,
-          left_daughter = NA,
-          right_daughter = NA,
-          split_var = NA,
-          split_val = NA,
-          status = 1,
-          intensity_pred = res.split$nsup / areasup,
-          already_split = FALSE,
-          whystop = NULL,
-          scrsplit = NA,
-          scrdcr = NA
+          intensity_pred = res.split$nsup / areasup
         )
         # append the children
         intensity_tree <- append(
@@ -376,4 +345,52 @@ tesscovtree <- function(X,
   class(output) <- "sptree" # For when I will define class
 
   return(output)
+}
+
+#' Constructor for one node of an \code{sptree}
+#'
+#' Builds the list with the 15 fields every node of a covariate tree carries.
+#' The varying fields are arguments; the rest get their fresh-node defaults
+#' (unsplit, status 1, no scores yet). Centralising this keeps the three call
+#' sites in \code{\link{tesscovtree}} (root and two children) from drifting
+#' apart if a field is added or renamed.
+#'
+#' @param nodeID Integer. Position of the node in the tree list.
+#' @param nodeCov List of covariate level-set images for the cell, one element
+#'   per covariate.
+#' @param nodeValpts List of covariate values at the points of the cell, one
+#'   element per covariate.
+#' @param nX Integer. Number of points of \code{X} in the cell.
+#' @param areaX Number. Area of the cell.
+#' @param intensity_pred Number. Predicted intensity in the cell,
+#'   \code{nX / areaX}.
+#'
+#' @return A list with fields \code{nodeID}, \code{nodeCov}, \code{nodeValpts},
+#'   \code{left_daughter}, \code{right_daughter}, \code{nX}, \code{areaX},
+#'   \code{split_var}, \code{split_val}, \code{status}, \code{intensity_pred},
+#'   \code{already_split}, \code{whystop}, \code{scrsplit}, \code{scrdcr}.
+#' @keywords internal
+new_node <- function(nodeID,
+                     nodeCov,
+                     nodeValpts,
+                     nX,
+                     areaX,
+                     intensity_pred) {
+  list(
+    nodeID = nodeID,
+    nodeCov = nodeCov,
+    nodeValpts = nodeValpts,
+    left_daughter = NA,
+    right_daughter = NA,
+    nX = nX,
+    areaX = areaX,
+    split_var = NA,
+    split_val = NA,
+    status = 1,
+    intensity_pred = intensity_pred,
+    already_split = FALSE,
+    whystop = NULL,
+    scrsplit = NA,
+    scrdcr = NA
+  )
 }

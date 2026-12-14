@@ -134,4 +134,17 @@ forestwithtoutcov <- spforest(
   Ntree = 100
 )
 plot(forestwithtoutcov)
+\dontrun{
+# Manifold forest (requires rgl, Rvcg, RANN)
+res <- pptomesh(
+  X = spatstat.data::bei,
+  elev = spatstat.data::bei.extra$elev
+)
+forestonmesh <- spforest(X = res, Ntree = 10)
+plot(forestonmesh)
+}
+}
+\seealso{
+\code{\link{tessforest}}, \code{\link{tesscovforest}},
+\code{\link{manifold_forest}}, \code{\link{spforest.object}}
 }

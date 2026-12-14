@@ -2,37 +2,72 @@
 % Please edit documentation in R/utils_manifold.R
 \name{manifold_forest}
 \alias{manifold_forest}
-\title{random forest intensity on mesh (intern)}
+\title{Random intensity forest on a 3D manifold}
 \usage{
 manifold_forest(Ntrees, intensity, mesh, pointsech, verbose = FALSE)
 }
 \arguments{
-\item{Ntrees}{Number of trees}
+\item{Ntrees}{A positive integer. The number of trees in the forest.}
 
-\item{intensity}{Number of dummy points to sample}
+\item{intensity}{A positive integer. The number of dummy points sampled on
+the mesh to generate each random partition (passed as \code{intensity} to
+\code{\link{manifold_tree}}). In \code{\link{spforest}}, if
+\code{gamma = NULL} this defaults to \eqn{n^{2/3}} where \eqn{n} is the
+number of observed points.}
 
-\item{mesh}{A 3D mesh object (of class "mesh3d")}
+\item{mesh}{A 3D mesh object of class \code{"mesh3d"} (as produced by
+\code{\link[rgl]{mesh3d}}), representing the surface on which the point
+process is observed. See \code{\link{pptomesh}} to build one from a point
+pattern and an elevation image.}
 
-\item{pointsech}{Coordinates of each point of the observed point pattern on the mesh}
+\item{pointsech}{A numeric matrix with three columns giving the 3D
+coordinates of each observed point projected onto the mesh (the
+\code{pp} component of the object returned by \code{\link{pptomesh}}).}
 
-\item{verbose}{Logical. If TRUE show progress bar}
+\item{verbose}{Logical. If \code{TRUE}, display a progress bar via
+\code{progressr}.}
 }
 \value{
-A list of tree intensity estimates on manifold
+A numeric vector of length equal to the number of triangles in
+\code{mesh}, giving the estimated intensity for each triangle.
 }
 \description{
-random forest intensity on mesh (intern)
+Estimate the intensity of a spatial point process observed on a 3D surface
+(manifold) by averaging independent manifold trees.
+}
+\details{
+The function grows \code{Ntrees} independent manifold trees with
+\code{\link{manifold_tree}} and returns the average of their triangle-wise
+intensity estimates.
+
+Each tree works as follows. First, \code{intensity} dummy points are
+sampled on the triangles of the mesh with probability proportional to
+triangle area (see \code{\link{sample_points_manifold}}). Each triangle is
+then assigned to its nearest dummy point, which defines a random partition of
+the mesh into cells. Each observed point in \code{pointsech} is assigned to
+its nearest dummy point. The intensity estimate of a cell is the number of
+observed points assigned to its dummy point divided by the total area of
+the triangles in the cell. Every triangle receives the intensity of the cell
+it belongs to.
+
+The forest estimate for each triangle is the average of its intensity
+across the \code{Ntrees} trees.
 }
 \examples{
 res <- pptomesh(
   X = spatstat.data::bei,
   elev = spatstat.data::bei.extra$elev
 )
-A <- manifold_forest(
+forest <- manifold_forest(
   Ntrees = 10,
   intensity = 200,
   mesh = res$mesh,
   pointsech = res$pp,
   verbose = FALSE
 )
+}
+\seealso{
+\code{\link{manifold_tree}}, \code{\link{features_mesh}},
+\code{\link{sample_points_manifold}}, \code{\link{pptomesh}},
+\code{\link{spforest}}
 }

@@ -1,9 +1,12 @@
-#' Intensity tessellation forest without covariate
+#' Random intensity tessellation forest without covariates
+#'
+#' Estimate the intensity of a spatial point process by a random forest of
+#' spatial intensity trees, each built from an independent random Voronoi
+#' tessellation.
 #'
 #' @inheritParams tesstree
-#' @param Ntree A positive integer.
-#' The number of trees in the random intensity forest.
-#' @param verbose If TRUE, display progress bar.
+#' @param Ntree A positive integer. The number of trees in the forest.
+#' @param verbose If \code{TRUE}, display a progress bar.
 #' @param parallel Controls parallelism and random-seed handling for generating trees.
 #'   If \code{FALSE}, trees are fitted sequentially with \code{\link[base]{lapply}},
 #'   regardless of any \code{\link[future]{plan}} that may be active.
@@ -14,21 +17,39 @@
 #'   registered beforehand with \code{\link[future]{plan}} (e.g.
 #'   \code{future::plan("multisession", workers = N)}), otherwise the function
 #'   returns an error.
+#'   See \code{\link[future.apply]{future_lapply}} and the
+#'   \href{https://future.futureverse.org/index.html}{future package documentation}
+#'   for details on supported backends and seed formats.
 #'
 #' @details
-#' This function compute a random intensity forest
-#' using \code{Ntree} independent spatial Intensity tree
-#' computed with the function \code{\link{tesstree}}.
+#' The function grows \code{Ntree} independent spatial intensity trees with
+#' \code{\link{tesstree}} and averages their intensity images.
 #'
-#' The arguments \code{X}, \code{gamma}, \code{dimyx},
-#' and \code{test.connected} are passed to \code{\link{tesstree}}.
+#' Each tree is built from a Voronoi tessellation generated from
+#' \code{gamma} random points sampled in the window of \code{X} (see
+#' \code{\link{tesstree}} for details on the tessellation construction). The
+#' intensity estimate of a tree at a pixel is the number of points of
+#' \code{X} falling in the tile containing that pixel, divided by the area of
+#' the tile. If \code{gamma = NULL}, a default value is chosen by
+#' \code{\link{gamma_choice}}.
 #'
-#' @return A pixel image, object of class \code{\link[spatstat.geom]{im.object}}.
+#' The forest estimate stored in \code{imforest} is the pixel-wise average of
+#' the intensity images of all trees. The arguments \code{X}, \code{gamma},
+#' \code{dimyx}, and \code{test.connected} are passed to
+#' \code{\link{tesstree}}.
+#'
+#' @return An object of class \code{\link{spforest}} (see
+#'   \code{\link{spforest.object}}). Its \code{imforest} component is a pixel
+#'   image of class \code{\link[spatstat.geom]{im.object}} giving the estimated
+#'   intensity on the window of \code{X}.
 #' @export
+#'
+#' @seealso \code{\link{spforest}}, \code{\link{tesscovforest}},
+#'   \code{\link{tesstree}}, \code{\link{gamma_choice}}
 #'
 #' @examples
 #' Z <- tessforest(
-#'   X = bei,
+#'   X = spatstat.data::bei,
 #'   gamma = 100,
 #'   dimyx = c(101, 201),
 #'   test.connected = FALSE,
@@ -81,31 +102,37 @@ tessforest <- function(X,
 }
 
 
-#' Intensity tessellation forest with covariates
+#' Random intensity forest with covariates
 #'
-#' Compute a random intensity forest from an observed point pattern
-#' and a list of covariates.
-#' @param X A spatial point process as a
-#' \code{\link[spatstat.geom]{ppp}} object from spatstat.
-#' @param listcovariates A list of covariates as
-#' \code{\link[spatstat.geom]{im}} objects from spatstat.
-#' @param Ntree A positive integer.
-#' The number of trees in the random intensity forest.
-#' @param minpts A positive integer.
-#' The minimum number of points in a region to allow a split.
-#' @param minvol A positive integer.
-#' @param mtry A number in \eqn{[0,1)}.
-#' Probability that a covariate is used at each a split.
+#' Estimate the intensity of a spatial point process by a random forest of
+#' covariate-based spatial intensity trees.
+#'
+#' @param X A spatial point process as a \code{\link[spatstat.geom]{ppp}}
+#'   object.
+#' @param listcovariates A list of covariates as \code{\link[spatstat.geom]{im}}
+#'   objects. Factor-valued images are converted to numeric ones internally with
+#'   \code{\link{imfcttoreal}} when called from \code{\link{spforest}}.
+#' @param Ntree A positive integer. The number of trees in the forest.
+#' @param minpts A positive integer. The minimum number of points in a cell
+#'   below which the cell is no longer split.
+#' @param minvol A positive number. The minimum cell area below which the cell
+#'   is no longer split. The default \code{-1} disables this criterion.
+#' @param mtry Controls how many covariates are considered at each split:
+#'   a number in \eqn{[0,1)} if \code{randmtry = TRUE}, otherwise an integer
+#'   count of randomly chosen covariates.
 #' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
-#' represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
-#' covariates are randomly chosen at each split.
-#' @param p A number in \eqn{[0,1)}.
-#' Control the thinning process applied to the original point pattern __X__ before
-#' fitting a tree intensity estimator.
-#' @param score String specifying the score used to choose among splits, see details.
-#' @param threshold A positive number.
-#' The minimum area of a region for which we allow at most one split.
-#' @param verbose If TRUE, display progress bar.
+#'   represents the probability to use each covariate at each split. If
+#'   \code{FALSE}, \code{mtry} covariates are randomly chosen at each split.
+#' @param p A number in \eqn{[0,1)} controlling the sampling of points used to
+#'   grow each tree. \code{p = 0} (default) draws a bootstrap sample of the same
+#'   size as \code{X} with replacement; \code{p > 0} keeps each point of
+#'   \code{X} independently with probability \code{p} (thinning).
+#' @param score A score to choose among \code{"lcv"}, \code{"lcv2"},
+#'   \code{"ent"}, \code{"star"}, \code{"ise"}, \code{"isecv"}. See Details.
+#' @param threshold A positive number. The minimum cell area required to attempt
+#'   a split. By default, the smallest pixel area in \code{listcovariates}
+#'   (see \code{\link{smallest_pixelarea}}).
+#' @param verbose If \code{TRUE}, display a progress bar.
 #' @param parallel Controls parallelism and random-seed handling for generating trees.
 #'   If \code{FALSE}, trees are fitted sequentially with \code{\link[base]{lapply}},
 #'   regardless of any \code{\link[future]{plan}} that may be active.
@@ -121,54 +148,57 @@ tessforest <- function(X,
 #'   for details on supported backends and seed formats.
 #'
 #' @details
-#' This function compute a random intensity forest using the covariates given
-#' in \code{listcovariates}.
-#' First the points of \code{X} are thinned with probability
-#' \code{p} if \eqn{p>0}, or bootstrapped if \eqn{p=0}.
-#' Then the function call \code{\link{tesscovtree}} to compute
-#' an intensity tree estimate. This is repeated \code{Ntree} times.
-#' The result returns in an \code{\link{spforest}} object.
+#' The function grows \code{Ntree} covariate-based intensity trees with
+#' \code{\link{tesscovtree}} and averages their intensity images.
 #'
-#' When computing a random intensity, one need a stopping criterion after
-#' which we do not try to split the domain of observation any more.
-#' Two stopping criterion are implemented: based on the minimal area of the
-#' window and on the minimal number of points.
-#' When there is less than \code{minpts} in a cell,
-#' we do not try to split the cell any more.
-#' When a cell has an area below \code{threshold} we do not attempt to split.
-#' In principle, this criterion can be used jointly but we have empirically
-#' found that it was more convenient and similar in term of performances
-#' to consider only \code{minpts} and by default, \code{threshold}
-#' is the smallest area of a pixel in the covariates in \code{listcovariates}.
-#' Note that it does not make sense
-#' to have \code{threshold} smaller than the smallest pixel area in the covariates.
+#' For each tree, the points of \code{X} are first sampled: bootstrapped
+#' (sampled with replacement, same size as \code{X}) if \code{p = 0}, or
+#' thinned (each point kept independently with probability \code{p}) if
+#' \code{p > 0}. A covariate-based intensity tree is then fitted on the
+#' sampled points via \code{\link{tesscovtree}}. When \code{p > 0}, the
+#' forest intensity image is additionally divided by \code{p} to correct for
+#' the thinning.
 #'
-#' To increase the diversity between trees in random forest,
-#' a common practice is to consider different covariates at each split.
-#' This is controlled by \code{mtry}
-#' which is the probability that a covariate, independently of the others,
-#' is used at each split.
+#' Two stopping criteria control when a cell is no longer split: when it
+#' contains fewer than \code{minpts} points, or when its area falls below
+#' \code{minvol} (if enabled). Additionally, no split is attempted on a cell
+#' whose area is below \code{threshold}. In principle these criteria can be used
+#' jointly, but empirically it is more convenient to rely on \code{minpts}
+#' alone; by default \code{threshold} is set to the smallest pixel area in
+#' \code{listcovariates}, and it does not make sense to set it smaller than
+#' that.
 #'
-#' We let \eqn{n_1} and \eqn{n_2} be the number of points in the regions \eqn{W1},
-#' \eqn{W2}, respectively. We let |W| be the area of a region W.
-#' Currently, several scores implemented to compute the performance of a split:
+#' To increase diversity between trees, only a random subset of covariates is
+#' considered at each split, controlled by \code{mtry} and \code{randmtry}.
+#'
+#' Let \eqn{n_1} and \eqn{n_2} be the number of points in the two child regions
+#' \eqn{W_1}, \eqn{W_2} of a split, and let \eqn{|W|} denote the area of a
+#' region \eqn{W}. The available split scores are:
 #' \itemize{
-#' \item "lcv", \eqn{\frac{n_1 \log{n_1-1}}{|W_1|}\mathbf{1}_{n_1>1} +
-#' \frac{n_2\log{n_2-1}}{|W_2|} \mathbf{1}_{n_2>1}}
-#' \item "lcv2", \eqn{\frac{n_1\log{n_1-1}}{|W_1|} +
-#' \frac{n_2\log{n_2-1}}{|W_2|} + \infty \mathbf{1}_{n_1=1} + \infty \mathbf{1}_{n_2=1}}
-#' \item "ent", \eqn{\frac{n_1\log{n_1}}{|W_1|}\mathbf{1}_{n_1>1} +
-#' \frac{n_2\log{n_2}}{|W_2|} \mathbf{1}_{n_2>1}}
-#' \item "star", \eqn{|\frac{n_1}{n_1+n_2} - \frac{|W_1|}{(|W_1| + |W_2|)}|}
-#' \item "ise", \eqn{-\frac{n_1^2}{|W_1|} - \frac{n_2^2}{|W_2|}}
-#' \item "isecv", \eqn{-\frac{n_1^2-2n_1}{|W_1|} - \frac{n_2^2-2n_2}{|W_2|}}
+#' \item \code{"lcv"}, \eqn{\frac{n_1 \log(n_1-1)}{|W_1|}\mathbf{1}_{n_1>1} +
+#' \frac{n_2\log(n_2-1)}{|W_2|} \mathbf{1}_{n_2>1}}
+#' \item \code{"lcv2"}, \eqn{\frac{n_1\log(n_1-1)}{|W_1|} +
+#' \frac{n_2\log(n_2-1)}{|W_2|} + \infty\,\mathbf{1}_{n_1=1} +
+#' \infty\,\mathbf{1}_{n_2=1}}
+#' \item \code{"ent"}, \eqn{\frac{n_1\log n_1}{|W_1|}\mathbf{1}_{n_1>1} +
+#' \frac{n_2\log n_2}{|W_2|} \mathbf{1}_{n_2>1}}
+#' \item \code{"star"}, \eqn{\left|\frac{n_1}{n_1+n_2} -
+#' \frac{|W_1|}{|W_1|+|W_2|}\right|}
+#' \item \code{"ise"}, \eqn{-\frac{n_1^2}{|W_1|} - \frac{n_2^2}{|W_2|}}
+#' \item \code{"isecv"}, \eqn{-\frac{n_1^2-2n_1}{|W_1|} -
+#' \frac{n_2^2-2n_2}{|W_2|}}
 #' }
-#' Empirically, there has been no score outputting better
-#' integrated mean squares error than others.
+#' Empirically, no score has been found to consistently outperform the others
+#' in terms of integrated squared error.
 #'
-#'
-#' @return An object of class \code{\link{spforest}}.
+#' @return An object of class \code{\link{spforest}} (see
+#'   \code{\link{spforest.object}}). Its \code{imforest} component is a pixel
+#'   image of class \code{\link[spatstat.geom]{im.object}} giving the estimated
+#'   intensity on the window of \code{X}.
 #' @export
+#'
+#' @seealso \code{\link{spforest}}, \code{\link{tessforest}},
+#'   \code{\link{tesscovtree}}, \code{\link{spforest.object}}
 #'
 #' @references \url{Article arxiv version}
 #'
@@ -181,6 +211,7 @@ tessforest <- function(X,
 #'   mtry = 2,
 #'   p = 0
 #' )
+#' plot(forest)
 tesscovforest <- function(X,
                           listcovariates = NULL,
                           Ntree = 10,

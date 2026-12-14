@@ -2,7 +2,7 @@
 % Please edit documentation in R/tessforest.R
 \name{tessforest}
 \alias{tessforest}
-\title{Intensity tessellation forest without covariate}
+\title{Random intensity tessellation forest without covariates}
 \usage{
 tessforest(
   X,
@@ -18,8 +18,7 @@ tessforest(
 \item{X}{The observed data point pattern,
 as a \code{\link[spatstat.geom]{ppp.object}}.}
 
-\item{Ntree}{A positive integer.
-The number of trees in the random intensity forest.}
+\item{Ntree}{A positive integer. The number of trees in the forest.}
 
 \item{gamma}{An integer. The number of points used to generate random tessellation.}
 
@@ -31,7 +30,7 @@ to \code{\link[spatstat.geom]{as.im}}.}
 in different connected components. It is only useful if the windows of
 observation of \code{X} is not convex.}
 
-\item{verbose}{If TRUE, display progress bar.}
+\item{verbose}{If \code{TRUE}, display a progress bar.}
 
 \item{parallel}{Controls parallelism and random-seed handling for generating trees.
 If \code{FALSE}, trees are fitted sequentially with \code{\link[base]{lapply}},
@@ -42,29 +41,50 @@ Any other value enables parallel tree generation via
 When \code{parallel != FALSE}, a parallel backend \strong{must} have been
 registered beforehand with \code{\link[future]{plan}} (e.g.
 \code{future::plan("multisession", workers = N)}), otherwise the function
-returns an error.}
+returns an error.
+See \code{\link[future.apply]{future_lapply}} and the
+\href{https://future.futureverse.org/index.html}{future package documentation}
+for details on supported backends and seed formats.}
 }
 \value{
-A pixel image, object of class \code{\link[spatstat.geom]{im.object}}.
+An object of class \code{\link{spforest}} (see
+\code{\link{spforest.object}}). Its \code{imforest} component is a pixel
+image of class \code{\link[spatstat.geom]{im.object}} giving the estimated
+intensity on the window of \code{X}.
 }
 \description{
-Intensity tessellation forest without covariate
+Estimate the intensity of a spatial point process by a random forest of
+spatial intensity trees, each built from an independent random Voronoi
+tessellation.
 }
 \details{
-This function compute a random intensity forest
-using \code{Ntree} independent spatial Intensity tree
-computed with the function \code{\link{tesstree}}.
+The function grows \code{Ntree} independent spatial intensity trees with
+\code{\link{tesstree}} and averages their intensity images.
 
-The arguments \code{X}, \code{gamma}, \code{dimyx},
-and \code{test.connected} are passed to \code{\link{tesstree}}.
+Each tree is built from a Voronoi tessellation generated from
+\code{gamma} random points sampled in the window of \code{X} (see
+\code{\link{tesstree}} for details on the tessellation construction). The
+intensity estimate of a tree at a pixel is the number of points of
+\code{X} falling in the tile containing that pixel, divided by the area of
+the tile. If \code{gamma = NULL}, a default value is chosen by
+\code{\link{gamma_choice}}.
+
+The forest estimate stored in \code{imforest} is the pixel-wise average of
+the intensity images of all trees. The arguments \code{X}, \code{gamma},
+\code{dimyx}, and \code{test.connected} are passed to
+\code{\link{tesstree}}.
 }
 \examples{
 Z <- tessforest(
-  X = bei,
+  X = spatstat.data::bei,
   gamma = 100,
   dimyx = c(101, 201),
   test.connected = FALSE,
   Ntree = 5
 )
 plot(Z)
+}
+\seealso{
+\code{\link{spforest}}, \code{\link{tesscovforest}},
+\code{\link{tesstree}}, \code{\link{gamma_choice}}
 }

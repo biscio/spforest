@@ -155,7 +155,10 @@ spforest <- function(X,
     ))
   }
 
-  newlistcov <- lapply(listcovariates, imfcttoreal, X = X)
+  # NB: cannot write lapply(listcovariates, imfcttoreal, X = X): lapply's first
+  # formal is also named X, so the named X = X would capture the ppp and push
+  # listcovariates into FUN. Use an explicit wrapper instead.
+  newlistcov <- lapply(listcovariates, function(i) imfcttoreal(Z = i, X = X))
 
   tesscovforest(
     X,

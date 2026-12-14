@@ -67,12 +67,8 @@ print.spforest <- function(x, ...) {
   if (is.null(x$listcov)) {
     cat("No covariate has been given: each tree has been generated with a random tesselation.\n")
   } else {
-    ncov <- length(x$listcov)
-    a <- paste0(names(x$listcov), collapse = "", sep = ", ")
-    namecov <- paste0(substr(a, 1, nchar(a) - 2), ".")
-
-    cat(paste(ncov, "covariates used: "))
-    cat(namecov, "\n")
+    cat(length(x$listcov), "covariates used: ")
+    cat(paste0(paste(names(x$listcov), collapse = ", "), "."), "\n")
   }
 }
 
@@ -117,31 +113,11 @@ print.spforest <- function(x, ...) {
 #' newloc <- spatstat.random::runifpoint(n = 10, win = spatstat.data::bei$w)
 #' predict(RFI, newloc)
 predict.spforest <- function(object, newdata, ...) {
-  # Handles the newdata to be in the correct form
-  if (missing(newdata) || is.null(newdata)) {
-    X <- object$X
-  } else if (!spatstat.geom::is.ppp(newdata)) {
-    if (is.vector(newdata)) {
-      X <- spatstat.geom::ppp(
-        x = newdata[1],
-        y = newdata[2],
-        window = object$X$window
-      )
-    } else if (is.matrix(newdata)) {
-      X <- spatstat.geom::ppp(
-        x = newdata[, 1],
-        y = newdata[, 2],
-        window = object$X$window
-      )
-    }
-  } else if (spatstat.geom::is.ppp(newdata)) {
-    if (newdata$n == 0) {
-      return(NULL)
-    }
-    X <- newdata
+  X <- if (missing(newdata)) object$X else as_ppp_newdata(newdata, object)
+  if (is.null(X)) {
+    return(NULL)
   }
-
-  return(as.im(object)[X])
+  as.im(object)[X]
 }
 
 
@@ -171,14 +147,8 @@ predict.spforest <- function(object, newdata, ...) {
 #' )
 #' plot(forest)
 plot.spforest <- function(x, ..., main = "Spatial Intensity Forest") {
-  # Handling case if no main title is given for the plot
-  # if (missing(main)) {
-  #   main <- "Spatial Intensity Forest"
-  # }
-
   output <- spatstat.geom::plot.im(as.im.spforest(x), main = main, ...)
-
-  return(invisible(output))
+  invisible(output)
 }
 
 #' Plot spatial intensity forest on a manifold
@@ -213,27 +183,16 @@ plot.spforestmesh <- function(x, points = FALSE, colorbar = FALSE, log = F, offs
     y <- x
   }
 
-  if (points) {
-    output <- plot_manifold_intensity(y,
-      points = TRUE,
-      colorbar = colorbar,
-      zoom = 0.65,
-      nticks = 10,
-      lasttick = TRUE,
-      ...
-    )
-  } else {
-    output <- plot_manifold_intensity(y,
-      points = FALSE,
-      colorbar = colorbar,
-      zoom = 0.65,
-      nticks = 10,
-      lasttick = TRUE,
-      ...
-    )
-  }
+  output <- plot_manifold_intensity(y,
+    points = points,
+    colorbar = colorbar,
+    zoom = 0.65,
+    nticks = 10,
+    lasttick = TRUE,
+    ...
+  )
 
-  return(invisible(output))
+  invisible(output)
 }
 
 
@@ -261,17 +220,7 @@ plot.spforestmesh <- function(x, points = FALSE, colorbar = FALSE, log = F, offs
 #' )
 #' as.im(forest)
 as.im.spforest <- function(X, ...) {
-  # list_im <- lapply(X$trees, FUN = function(i) {
-  #   i$im
-  # })
-  #
-  # if (X$p == 0) {
-  #   output <- Reduce("+", list_im) / length(X$trees)
-  # } else {
-  #   output <- Reduce("+", list_im) / length(X$trees) / X$p
-  # }
-
-  return(X$imforest)
+  X$imforest
 }
 
 
@@ -312,12 +261,6 @@ as.im.spforest <- function(X, ...) {
 #' )
 #' merge(forest1, forest2)
 merge.spforest <- function(x, y, ...) {
-  # Check if x and y are valid forests
-  # TODO: how to handle if they are not?
-  # validate_spforest(x)
-  # validate_spforest(y)
-
-  # TODO: test the forests are mergeable
   if (x$p != y$p) {
     stop("The parameter p must be the same in both forests.")
   }

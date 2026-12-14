@@ -1,3 +1,13 @@
+# Build an spforestmesh object from a triangle-density vector, a mesh and
+# the projected points. Internal constructor shared by Math.spforestmesh
+# and Ops.spforestmesh.
+new_spforestmesh <- function(tridensity, mesh, pp) {
+  structure(
+    list(tridensity = tridensity, mesh = mesh, pp = pp),
+    class = "spforestmesh"
+  )
+}
+
 #' Build a 3D mesh from points and elevation data
 #'
 #' @param X A point pattern (of class "ppp")
@@ -51,6 +61,36 @@ pptomesh <- function(X, elev, correction = 6) {
   return(list(mesh = mesh, pp = pointsech))
 }
 
+# Sample \code{n} faces (optionally with probabilities \code{prob}) and draw one
+# uniform point in each via random barycentric coordinates.
+# Returns an \code{n x 3} matrix of 3D points. Internal helper shared by
+# \code{\link{dummypponmesh}} and \code{\link{sample_points_manifold}}.
+sample_faces_barycentric <- function(vertices, faces, n, prob = NULL) {
+  sampled_faces <- if (is.null(prob)) {
+    sample(seq_len(nrow(faces)), size = n, replace = TRUE)
+  } else {
+    sample(seq_len(nrow(faces)), size = n, replace = TRUE, prob = prob)
+  }
+
+  random_barycentric <- function() {
+    u <- runif(1)
+    v <- runif(1)
+    if (u + v > 1) {
+      u <- 1 - u
+      v <- 1 - v
+    }
+    c(u, v, 1 - u - v)
+  }
+
+  t(vapply(sampled_faces, function(i) {
+    A <- vertices[faces[i, 1], ]
+    B <- vertices[faces[i, 2], ]
+    C <- vertices[faces[i, 3], ]
+    lambda <- random_barycentric()
+    lambda[1] * A + lambda[2] * B + lambda[3] * C
+  }, numeric(3)))
+}
+
 #' Tirage des points de l'échantillon sur un mesh
 #'
 #' @param mesh A 3D mesh object (of class "mesh3d")
@@ -82,59 +122,19 @@ dummypponmesh <- function(mesh,
                           thres = 15,
                           p = 0.7) {
   features <- features_mesh(mesh)
-  tricenter <- features$tricenter
-  # triarea <- features$triarea
-  vertices <- features$vertices
-  faces <- features$faces
 
-  # Pondération : plus la coordonnée dimweight est grande, plus la probabilité est élevée
-  if (weights == TRUE) {
-    x_weights <- tricenter[, dimweight] # coordonnées x
-    f <- function(u) {
-      if (u >= thres) {
-        return(p)
-      }
-      if (u < thres) {
-        return(1 - p)
-      }
-    }
-    x_weights <- sapply(x_weights, f)
-    # x_weights <- x_weights - min(x_weights) # mettre à zéro le minimum
-    # x_weights <- x_weights^2 # accentuer les grandes x, éviter 0
-    # x_weights <- x_weights / max(x_weights)
-    # Échantillonnage des triangles pondéré par x
-    sampled_faces <- sample(1:nrow(faces),
-      size = n,
-      replace = TRUE,
-      prob = x_weights
-    )
-  } else {
-    sampled_faces <- sample(1:nrow(faces),
-      size = n,
-      replace = TRUE
-    )
+  # Higher probability for triangles whose dimweight coordinate exceeds thres
+  prob <- NULL
+  if (weights) {
+    x_weights <- features$tricenter[, dimweight]
+    prob <- ifelse(x_weights >= thres, p, 1 - p)
   }
 
-  # Coordonnées barycentriques aléatoires dans chaque triangle
-  random_barycentric <- function() {
-    u <- runif(1)
-    v <- runif(1)
-    if (u + v > 1) {
-      u <- 1 - u
-      v <- 1 - v
-    }
-    c(u, v, 1 - u - v)
-  }
+  sampled_points <- sample_faces_barycentric(
+    features$vertices, features$faces, n, prob
+  )
 
-  sampled_points <- t(sapply(sampled_faces, function(i) {
-    A <- vertices[faces[i, 1], ]
-    B <- vertices[faces[i, 2], ]
-    C <- vertices[faces[i, 3], ]
-    lambda <- random_barycentric()
-    lambda[1] * A + lambda[2] * B + lambda[3] * C
-  }))
-
-  return(list(mesh = mesh, pp = sampled_points))
+  list(mesh = mesh, pp = sampled_points)
 }
 
 #' Tirage des points de l'échantillon sur un mesh (intern)
@@ -170,38 +170,17 @@ sample_points_manifold <- function(tricenter,
                                    n,
                                    weights = TRUE,
                                    dimweight = 3) {
-  # Pondération : plus la coordonnée dimweight est grande, plus la probabilité est élevée
-  if (weights == TRUE) {
-    x_weights <- tricenter[, dimweight] # coordonnées x
-    x_weights <- x_weights - min(x_weights) # mettre à zéro le minimum
-    x_weights <- x_weights^2 # accentuer les grandes x, éviter 0
+  # Weight triangles by a min-max normalised, squared dimweight coordinate
+  prob <- NULL
+  if (weights) {
+    x_weights <- tricenter[, dimweight]
+    x_weights <- x_weights - min(x_weights)
+    x_weights <- x_weights^2
     x_weights <- x_weights / max(x_weights)
-    # Échantillonnage des triangles pondéré par x
-    sampled_faces <- sample(1:nrow(faces), size = n, replace = TRUE, prob = x_weights)
-  } else {
-    sampled_faces <- sample(1:nrow(faces), size = n, replace = TRUE)
+    prob <- x_weights
   }
 
-  # Coordonnées barycentriques aléatoires dans chaque triangle
-  random_barycentric <- function() {
-    u <- runif(1)
-    v <- runif(1)
-    if (u + v > 1) {
-      u <- 1 - u
-      v <- 1 - v
-    }
-    c(u, v, 1 - u - v)
-  }
-
-  sampled_points <- t(sapply(sampled_faces, function(i) {
-    A <- vertices[faces[i, 1], ]
-    B <- vertices[faces[i, 2], ]
-    C <- vertices[faces[i, 3], ]
-    lambda <- random_barycentric()
-    lambda[1] * A + lambda[2] * B + lambda[3] * C
-  }))
-
-  return(sampled_points)
+  sample_faces_barycentric(vertices, faces, n, prob)
 }
 
 #' Compute centres, areas, vertices, faces of triangular 3D mesh
@@ -228,13 +207,7 @@ features_mesh <- function(mesh) {
     colMeans(vertices[f, ])
   }))
 
-  # Calcul des aires de chaque triangle
-  # triangle_area <- function(A, B, C) {
-  #   0.5 * norm(crossprod(matrix(B - A, ncol = 3), matrix(C - A, ncol = 3)), type = "2")
-  # }
-  # triangle_areas <- apply(faces, 1, function(f) {
-  #   triangle_area(vertices[f[1], ], vertices[f[2], ], vertices[f[3], ])
-  # })
+  # Aires de chaque triangle
   triangle_areas <- Rvcg::vcgArea(mesh, perface = TRUE)[[2]]
   return(list(
     tricenter = triangle_centers,
@@ -392,70 +365,32 @@ manifold_forest <- function(Ntrees,
   }
 
   features <- features_mesh(mesh)
-  tricenter <- features$tricenter
-  triarea <- features$triarea
-  vertices <- features$vertices
-  faces <- features$faces
 
-  # triangle_areas
+  one_tree <- function(j) {
+    manifold_tree(
+      intensity = intensity,
+      tricenter = features$tricenter,
+      triarea = features$triarea,
+      vertices = features$vertices,
+      faces = features$faces,
+      pointsech = pointsech
+    )
+  }
 
   if (verbose) {
     progressr::handlers(global = TRUE)
-    forestpgr <- function(x) {
-      p <- progressr::progressor(along = x)
-      lapply(1:Ntrees, FUN = function(j) {
-        output <- manifold_tree(
-          intensity = intensity,
-          tricenter = tricenter,
-          triarea = triarea,
-          vertices = vertices,
-          faces = faces,
-          pointsech = pointsech
-        )
-        p(sprintf("x=%g", x))
-        return(output)
-      })
-    }
-    listmeshtree <- forestpgr(x = 1:Ntrees)
-    progressr::handlers(global = FALSE)
-  } else {
-    listmeshtree <- lapply(1:Ntrees, FUN = function(j) {
-      output <- manifold_tree(
-        intensity = intensity,
-        tricenter = tricenter,
-        triarea = triarea,
-        vertices = vertices,
-        faces = faces,
-        pointsech = pointsech
-      )
-      return(output)
+    on.exit(progressr::handlers(global = FALSE), add = TRUE)
+    p <- progressr::progressor(along = seq_len(Ntrees))
+    listmeshtree <- lapply(seq_len(Ntrees), function(j) {
+      out <- one_tree(j)
+      p(sprintf("tree %d/%d", j, Ntrees))
+      out
     })
+  } else {
+    listmeshtree <- lapply(seq_len(Ntrees), one_tree)
   }
 
-  return(Reduce("+", listmeshtree) / Ntrees)
-
-  # triangle_density <- manifold_tree(
-  #   intensity = intensity,
-  #   tricenter = tricenter,
-  #   triarea = triarea,
-  #   vertices = vertices,
-  #   faces = faces,
-  #   pointsech = pointsech
-  # )
-  # if (Ntrees > 1) {
-  #   for (i in 2:Ntrees) {
-  #     triangle_density <- triangle_density + manifold_tree(
-  #       intensity = intensity,
-  #       tricenter = tricenter,
-  #       triarea = triarea,
-  #       vertices = vertices,
-  #       faces = faces,
-  #       pointsech = pointsech
-  #     )
-  #   }
-  # }
-  #
-  # return(triangle_density / Ntrees)
+  Reduce("+", listmeshtree) / Ntrees
 }
 
 
@@ -477,7 +412,7 @@ manifold_forest <- function(Ntrees,
 #'
 #' @examples
 #' res <- pptomesh(
-#'   X = spatstat.data::bei, ,
+#'   X = spatstat.data::bei,
 #'   elev = spatstat.data::bei.extra$elev
 #' )
 #' forest <- spforest(X = res)

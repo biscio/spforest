@@ -46,7 +46,7 @@ Plot manifold intensity (intern)
 }
 \examples{
 res <- pptomesh(
-  X = spatstat.data::bei, ,
+  X = spatstat.data::bei,
   elev = spatstat.data::bei.extra$elev
 )
 forest <- spforest(X = res)

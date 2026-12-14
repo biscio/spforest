@@ -1,3 +1,18 @@
+# Indices (in seq_len(forest$X$n)) of the out-of-bag points for tree \code{i}.
+# Returns integer(0) when every point is in-bag. Internal helper shared by
+# \code{\link{OOBscr}}, \code{\link{OOBppmscr}} and \code{\link{importance}}.
+oob_points <- function(forest, i) {
+  n <- forest$X$n
+  if (forest$p == 0) {
+    # bootstrap: pt_intree[[i]] holds sampled indices (with replacement)
+    setdiff(seq_len(n), unique(forest$pt_intree[[i]]))
+  } else {
+    # thinning: pt_intree[[i]] is a 0/1 vector
+    which(forest$pt_intree[[i]] != 1)
+  }
+}
+
+
 #' OOB forest
 #'
 #' @param forest spforest
@@ -18,50 +33,28 @@
 OOBscr <- function(forest) {
   X <- forest$X # this is always the root
 
-  oobtrees <- lapply(1:length(forest$trees),
+  oobtrees <- lapply(seq_along(forest$trees),
     FUN = function(i) {
       OOBval <- rep(NA, X$n)
 
-      if (forest$p == 0) {
-        torm <- unique(forest$pt_intree[[i]])
-        if (length(torm) == X$n) { # If all points are drawn in the bootstrap,
-          # then nothing do do.
-          return(OOBval)
-        }
-        OOBpts <- 1:X$n
-        OOBpts <- OOBpts[!(OOBpts %in% torm)]
-      } else {
-        # vector of same length as number of pts in X
-        OOBpts <- (forest$pt_intree[[i]] != 1)
-        if (all(!OOBpts)) {
-          # If no points in OOBpts, then nothing do do.
-          return(OOBval)
-        }
+      OOBpts <- oob_points(forest, i)
+      if (length(OOBpts) == 0) {
+        # All points are in-bag, nothing to do.
+        return(OOBval)
       }
 
-      # OOB sample
-      Xout <- X[OOBpts]
-
       ### OOB prediction
-      pts_pred_OOB <- predict.sptree(
+      OOBval[OOBpts] <- predict.sptree(
         object = forest$trees[[i]],
-        newdata = Xout
+        newdata = X[OOBpts]
       )
 
-      OOBval[OOBpts] <- pts_pred_OOB
-
-      return(OOBval)
+      OOBval
     }
   )
 
   logterm <- log(rowMeans(do.call(cbind, oobtrees), na.rm = TRUE))
-  if (all(is.na(logterm))) {
-    output <- NA
-  } else {
-    output <- sum(logterm, na.rm = TRUE)
-  }
-
-  return(output)
+  if (all(is.na(logterm))) NA else sum(logterm, na.rm = TRUE)
 }
 
 
@@ -149,20 +142,19 @@ OOBppmscr <- function(forest, covariates, parallel = TRUE) {
   OOBppm <- run_forest_trees(
     x = seq_along(forest$trees),
     tree_fun = function(i) {
-      # vector of same length as number of pts in X
-      OOBpts <- (forest$pt_intree[[i]] != 1)
       OOBval <- rep(NA, X$n)
+
+      OOBpts <- oob_points(forest, i)
 
       # OOB sample
       Xout <- X[OOBpts]
-      Xin <- X[!OOBpts]
+      Xin <- X[-OOBpts]
 
       modfit <- spatstat.model::ppm(Xin, ~., data = covariates)
 
       OOBval[OOBpts] <- spatstat.model::predict.ppm(modfit, locations = Xout)
 
-      # OOB score
-      return(OOBval)
+      OOBval
     },
     parallel = parallel
   )

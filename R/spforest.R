@@ -123,12 +123,7 @@ spforest <- function(X,
                      verbose = FALSE,
                      parallel = TRUE) {
   if (!is.null(X$mesh)) {
-    # gamma <- spatstat.geom::npoints(X)^(2 / 3)
-    if (is.null(gamma)) {
-      gamma0 <- nrow(X$pp)^(2 / 3)
-    } else {
-      gamma0 <- gamma
-    }
+    gamma0 <- if (is.null(gamma)) nrow(X$pp)^(2 / 3) else gamma
 
     triangle_density <- manifold_forest(
       Ntrees = Ntree,
@@ -138,47 +133,42 @@ spforest <- function(X,
       verbose = verbose
     )
 
-    output <- list(
-      tridensity = triangle_density,
-      mesh = X$mesh,
-      pp = X$pp
-    )
-
-    class(output) <- "spforestmesh"
-
-    return(output)
+    return(structure(
+      list(
+        tridensity = triangle_density,
+        mesh = X$mesh,
+        pp = X$pp
+      ),
+      class = "spforestmesh"
+    ))
   }
 
   if (is.null(listcovariates)) {
-    output <- tessforest(X,
+    return(tessforest(
+      X,
       Ntree = Ntree,
       gamma = gamma,
       dimyx = dimyx,
       test.connected = test.connected,
       verbose = verbose,
       parallel = parallel
-    )
-  } else {
-
-    newlistcov <- lapply(listcovariates,
-                         FUN = function(i) {
-    imfcttoreal(Z=i, X=X)
-    })
-
-    output <- tesscovforest(X,
-      listcovariates = newlistcov,
-      Ntree = Ntree,
-      minpts = minpts,
-      minvol = minvol,
-      mtry = mtry,
-      randmtry = randmtry,
-      p = p,
-      score = score,
-      threshold = threshold,
-      verbose = verbose,
-      parallel = parallel
-    )
+    ))
   }
 
-  return(output)
+  newlistcov <- lapply(listcovariates, imfcttoreal, X = X)
+
+  tesscovforest(
+    X,
+    listcovariates = newlistcov,
+    Ntree = Ntree,
+    minpts = minpts,
+    minvol = minvol,
+    mtry = mtry,
+    randmtry = randmtry,
+    p = p,
+    score = score,
+    threshold = threshold,
+    verbose = verbose,
+    parallel = parallel
+  )
 }

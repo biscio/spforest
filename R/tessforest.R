@@ -224,9 +224,6 @@ tesscovforest <- function(X,
                           threshold = smallest_pixelarea(listcovariates),
                           verbose = FALSE,
                           parallel = TRUE) {
-  nbcov <- length(listcovariates)
-  namescov <- names(listcovariates)
-
   if (!do.call(spatstat.geom::compatible.im, unname(listcovariates))) {
     listcovariates <- do.call(
       spatstat.geom::harmonise.im,
@@ -249,15 +246,9 @@ tesscovforest <- function(X,
   covrangey <- listcovariates[[1]]$yrange
 
   plantingtree <- function(i) {
-    # Determine points in and out
-
-    #########################
-    # TODO: ALLOW FOR NO POINTS in the random selection OR NOT !!!!!! ??????
-    ##################################
-
     if (p == 0) { # bootstrap case, with replacement
-      ptintree <- sample.int(n = X$n, size = X$n, replace = T)
-      Xintree <- X[ptintree] # Should I use unique(X[ptintree]) ??
+      ptintree <- sample.int(n = X$n, size = X$n, replace = TRUE)
+      Xintree <- X[ptintree]
     } else {
       ptintree <- stats::rbinom(n = X$n, size = 1, prob = p)
       safety <- 1
@@ -269,10 +260,6 @@ tesscovforest <- function(X,
         stop("Check your parameters, there is no point sampled in the trees")
       }
       Xintree <- X[ptintree == 1]
-      # ptintree <- stats::rbinom(n = X$n, size = 1, prob = p)
-
-      # Xintree <- X[ptintree == 1]
-      # Xout <- X[ptintree != 1]
     }
 
     tree <- tesscovtree(
@@ -289,16 +276,8 @@ tesscovforest <- function(X,
       randmtry = randmtry,
       score = score,
       threshold = threshold,
-      inforest = T
+      inforest = TRUE
     )
-
-    # summary(tree)[,"split_var"] |> unlist() |> table()
-
-    # TODO: change printing methods to take tree from a forest into account
-    # To save a lot of space in memory
-    # emptylist <- vector("list", nbcov)
-    # names(emptylist) <- namescov
-    # tree$listcov <- emptylist
 
     return(list(
       sptree = tree,

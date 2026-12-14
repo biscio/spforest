@@ -51,16 +51,7 @@ gamma_choice <- function(X) {
 #' @examples
 #' area_choice(spatstat.random::rpoispp(100))
 area_choice <- function(X) {
-  area0 <- 4 * mean(c(IQR(X$x), IQR(X$y)))^2 / npoints(X)^{2 / 3}
-  return(area0)
-  #   gamma <- gamma_choice(X)
-  #
-  #   area0 <- area(spatstat.geom::dilation(
-  #     spatstat.geom::Window(X),
-  #     r=2/sqrt(gamma)
-  #   ))
-  #
-  #   return(area0/gamma_choice(X))
+  4 * mean(c(IQR(X$x), IQR(X$y)))^2 / npoints(X)^{2 / 3}
 }
 
 
@@ -94,10 +85,6 @@ rand_covar <- function(listcovariates, mtry = 1, randmtry = FALSE) {
         size = 1,
         prob = mtry
       )
-      # usedcov <- sample(c(0, 1),
-      #   size = length(listcovariates),
-      #   replace = T, prob = c(1 - mtry, mtry)
-      # )
       nbcov <- sum(usedcov)
     }
   } else {
@@ -162,20 +149,9 @@ predicttree <- function(object, newdata, ...) {
              tree are not spatstat im objects")
   }
 
-  # Handles the newdata to be in the correct form
-  if (missing(newdata) || is.null(newdata)) {
-    X <- object$X
-  } else if (!spatstat.geom::is.ppp(newdata)) {
-    X <- spatstat.geom::ppp(
-      x = newdata[1],
-      y = newdata[2],
-      window = object$X$window
-    )
-  } else if (spatstat.geom::is.ppp(newdata)) {
-    if (newdata$n == 0) {
-      return(NULL)
-    }
-    X <- newdata
+  X <- if (missing(newdata)) object$X else as_ppp_newdata(newdata, object)
+  if (is.null(X)) {
+    return(NULL)
   }
 
   valsplits <- lapply(object$listcov, FUN = function(j) {
@@ -193,22 +169,14 @@ predicttree <- function(object, newdata, ...) {
     )
   })
 
-  output <- NULL
-  for (i in 1:spatstat.geom::npoints(X)) {
+  vapply(seq_len(spatstat.geom::npoints(X)), function(i) {
     node <- trees[[1]]
-
     while (node[1] == 1) {
-      if (valsplits[[node[2]]][i] < node[3]) {
-        child <- node[5]
-      } else {
-        child <- node[6]
-      }
+      child <- if (valsplits[[node[2]]][i] < node[3]) node[5] else node[6]
       node <- trees[[child]]
     }
-    output[i] <- node[4]
-  }
-
-  return(output)
+    node[4]
+  }, numeric(1))
 }
 
 # Function that to a nodeID find the parent ID. (Deprecated ??)
@@ -265,4 +233,27 @@ imfcttoreal <- function(Z, X) {
   } else {
     return(Z)
   }
+}
+
+
+# Coerce \code{newdata} into a ppp object on the window of \code{object$X}.
+# \code{NULL} falls back to \code{object$X}; a length-2 vector is read as
+# \code{c(x, y)}; a two-column matrix gives several locations; a ppp is returned
+# as-is (an empty ppp yields \code{NULL}). Internal helper shared by
+# \code{\link{predict.spforest}}, \code{\link{predict.sptree}} and
+# \code{\link{predicttree}}.
+as_ppp_newdata <- function(newdata, object) {
+  if (is.null(newdata)) {
+    return(object$X)
+  }
+  if (spatstat.geom::is.ppp(newdata)) {
+    return(if (newdata$n == 0) NULL else newdata)
+  }
+  if (is.vector(newdata)) {
+    return(spatstat.geom::ppp(newdata[1], newdata[2], window = object$X$window))
+  }
+  if (is.matrix(newdata)) {
+    return(spatstat.geom::ppp(newdata[, 1], newdata[, 2], window = object$X$window))
+  }
+  stop("newdata must be a vector, a matrix or a ppp object")
 }

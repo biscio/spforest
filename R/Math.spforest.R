@@ -5,21 +5,18 @@
 #'
 #' @returns An object of class \code{spforestmesh}
 #' @export
-#' 
+#'
 #' @examples
 #' res <- pptomesh(X=spatstat.data::bei,
 #' elev= spatstat.data::bei.extra$elev)
 #' forest <- spforest(X = res)
 #' log(forest+exp(-8))
 Math.spforestmesh <- function(x, ...) {
-  m <- do.call(.Generic, list(x$tridensity, ...))
-  rslt <- list(
-    tridensity = m,
+  new_spforestmesh(
+    tridensity = do.call(.Generic, list(x$tridensity, ...)),
     mesh = x$mesh,
     pp = x$pp
   )
-  class(rslt) <- "spforestmesh"
-  return(rslt)
 }
 
 
@@ -32,16 +29,14 @@ Math.spforestmesh <- function(x, ...) {
 #' @returns An object of class \code{spforestmesh}
 #' @export
 #'
-#' @examples 
+#' @examples
 #' res <- pptomesh(X=spatstat.data::bei,
 #' elev= spatstat.data::bei.extra$elev)
 #' forest <- spforest(X = res)
 #' forest + forest
 Ops.spforestmesh <- function(e1, e2 = NULL) {
-  # Do test compatibility objects
-
   if (is.null(e2)) {
-    #' unary operation
+    # unary operation
     return(e1)
   }
 
@@ -51,11 +46,5 @@ Ops.spforestmesh <- function(e1, e2 = NULL) {
     m <- do.call(.Generic, list(e1$tridensity, e2$tridensity))
   }
 
-  rslt <- list(
-    tridensity = m,
-    mesh = e1$mesh,
-    pp = e1$pp
-  )
-  class(rslt) <- "spforestmesh"
-  return(rslt)
+  new_spforestmesh(tridensity = m, mesh = e1$mesh, pp = e1$pp)
 }

@@ -173,22 +173,10 @@ plot.sptree <- function(x, ..., main = "Spatial Intensity Tree") {
 #' )
 #' predict(object = arbre, newdata = c(100, 100))
 predict.sptree <- function(object, newdata, ...) {
-  # Handles the newdata to be in the correct form
-  if (missing(newdata) || is.null(newdata)) {
-    X <- object$X
-  } else if (!spatstat.geom::is.ppp(newdata)) {
-    X <- spatstat.geom::ppp(
-      x = newdata[1],
-      y = newdata[2],
-      window = object$X$window
-    )
-  } else if (spatstat.geom::is.ppp(newdata)) {
-    if (newdata$n == 0) {
-      return(NULL)
-    }
-    X <- newdata
+  X <- if (missing(newdata)) object$X else as_ppp_newdata(newdata, object)
+  if (is.null(X)) {
+    return(NULL)
   }
-
-  return(object$im[X])
+  object$im[X]
 }
 

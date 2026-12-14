@@ -22,5 +22,4 @@ res <- pptomesh(X=spatstat.data::bei,
 elev= spatstat.data::bei.extra$elev)
 forest <- spforest(X = res)
 forest + forest
-unary operation
 }

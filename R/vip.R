@@ -63,23 +63,10 @@ importance <- function(forest, id_cov, viptype = 4) {
     )
 
     # OOB sample
-    if (forest$p == 0) {
-      torm <- unique(forest$pt_intree[[i]])
-      if (length(torm) == X$n) { # If all points are drawn in the bootstrap,
-        # then nothing do do.
-        warning("Some out of bag sample were empty")
-        return(0)
-      }
-      OOBpts <- 1:X$n
-      OOBpts <- OOBpts[!(OOBpts %in% torm)]
-    } else {
-      # vector of same length as number of pts in X
-      OOBpts <- (forest$pt_intree[[i]] != 1)
-      if (all(!OOBpts)) {
-        # If no points in OOBpts, then nothing do do.
-        warning("Some out of bag sample were empty")
-        return(0)
-      }
+    OOBpts <- oob_points(forest, i)
+    if (length(OOBpts) == 0) {
+      warning("Some out of bag sample were empty")
+      return(0)
     }
     Xout <- X[OOBpts]
 

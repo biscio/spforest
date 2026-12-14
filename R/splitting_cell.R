@@ -54,7 +54,6 @@ splitcell <- function(X,
   whynot <- NULL
   vecvalused <- vecval[usecovariates == 1]
   valptsused <- valpts[usecovariates == 1]
-  # listcovar <- listcovariates[usecovariates == 1]
 
   mediancov <- lapply(vecvalused, FUN = function(j) {
     stats::median(j, na.rm = TRUE)
@@ -117,7 +116,6 @@ splitcell <- function(X,
   if (!is.null(whynot)) {
     return(whynot)
   } else {
-    # split_var <- which(usecovariates == 1)[id_best_scr]
     split_var <- which.max(allscr)
     split_val <- mediancov[[id_best_scr]]
     splitsub <- (vecval[[split_var]] < split_val)
@@ -135,35 +133,12 @@ splitcell <- function(X,
       j[idx_sub] <- NA
       j
     })
-    # valptssub <- lapply(valpts, FUN = function(j) {
-    #   A <- rep(NA, length(j))
-    #   A[which(subvalpts)] <- j[which(subvalpts)]
-    #   return(A)
-    # })
-    # valptssup <- lapply(valpts, FUN = function(j) {
-    #   B <- j
-    #   B[which(subvalpts)] <- NA
-    #   return(B)
-    # })
-
     # Precompute integer index vectors once — reused across all covariates
     idx_not_sub <- which(!splitsub | is.na(splitsub))
     idx_not_sup <- which(splitsub  | is.na(!splitsub))
     
     sublevels <- lapply(vecval, function(j) { j[idx_not_sub] <- NA_real_; j })
     suplevels <- lapply(vecval, function(j) { j[idx_not_sup] <- NA_real_; j })
-    
-    ## Older code start
-    # splitsup <- !splitsub
-    # splitsub[!splitsub] <- NA
-    # splitsup[!splitsup] <- NA
-    # sublevels <- lapply(vecval, FUN = function(j) {
-    #   return(j * splitsub)
-    # })
-    # suplevels <- lapply(vecval, FUN = function(j) {
-    #   return(j * splitsup)
-    # })
-    ## Older code end 
     
     nodeChilds <- list(
       split_var = split_var,

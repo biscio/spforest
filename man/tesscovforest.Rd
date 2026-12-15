@@ -62,7 +62,10 @@ If \code{FALSE}, trees are fitted sequentially with \code{\link[base]{lapply}},
 regardless of any \code{\link[future]{plan}} that may be active.
 Any other value enables parallel tree generation via
 \code{\link[future.apply]{future_lapply}} and is passed directly as its
-\code{future.seed} argument.
+\code{future.seed} argument. In parallel, the trees are grouped into
+about twice the number of workers chunks, so that the data shared with
+the workers (covariate pixel values, point values) is exported once per
+chunk instead of once per tree.
 When \code{parallel != FALSE}, a parallel backend \strong{must} have been
 registered beforehand with \code{\link[future]{plan}} (e.g.
 \code{future::plan("multisession", workers = N)}), otherwise the function

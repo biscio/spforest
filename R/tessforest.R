@@ -138,7 +138,10 @@ tessforest <- function(X,
 #'   regardless of any \code{\link[future]{plan}} that may be active.
 #'   Any other value enables parallel tree generation via
 #'   \code{\link[future.apply]{future_lapply}} and is passed directly as its
-#'   \code{future.seed} argument.
+#'   \code{future.seed} argument. In parallel, the trees are grouped into
+#'   about twice the number of workers chunks, so that the data shared with
+#'   the workers (covariate pixel values, point values) is exported once per
+#'   chunk instead of once per tree.
 #'   When \code{parallel != FALSE}, a parallel backend \strong{must} have been
 #'   registered beforehand with \code{\link[future]{plan}} (e.g.
 #'   \code{future::plan("multisession", workers = N)}), otherwise the function
@@ -248,6 +251,13 @@ tesscovforest <- function(X,
   # once per forest; each tree only indexes them (cheap) instead of
   # re-extracting them with im[Xintree].
   valpts_all <- lapply(listcovariates, FUN = function(i) i[X])
+  # In the forest path, tesscovtree only needs the number and the names of
+  # the covariates (for rand_covar and namecov); the pixel values travel in
+  # vecval and the point values in valpts_all. Passing this stub instead of
+  # the full im objects keeps the data exported to parallel workers small.
+  listcov_stub <- setNames(vector("list", length(listcovariates)),
+    names(listcovariates)
+  )
 
   plantingtree <- function(i) {
     if (p == 0) { # bootstrap case, with replacement
@@ -275,7 +285,7 @@ tesscovforest <- function(X,
       dimcov = dimcov,
       covrangex = covrangex,
       covrangey = covrangey,
-      listcovariates = listcovariates,
+      listcovariates = listcov_stub,
       minpts = minpts,
       minvol = minvol,
       mtry = mtry,
@@ -293,11 +303,20 @@ tesscovforest <- function(X,
   }
 
 
+  # In parallel, export the closure's globals once per chunk (about twice
+  # the number of workers) instead of once per tree.
+  nchunks <- if (parallel == FALSE) {
+    1L
+  } else {
+    max(1L, min(Ntree, 2L * future::nbrOfWorkers()))
+  }
+
   treeinforest <- run_forest_trees(
     x = seq_len(Ntree),
     tree_fun = plantingtree,
     parallel = parallel,
-    verbose = verbose
+    verbose = verbose,
+    nchunks = nchunks
   )
 
   # Computation of the image: sum the raw pixel matrices of the trees (they

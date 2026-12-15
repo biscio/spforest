@@ -15,10 +15,17 @@
 #'   parallel evaluation and is passed as \code{future.seed}. A parallel
 #'   backend must have been registered with \code{\link[future]{plan}}.
 #' @param verbose If TRUE, report progress with progressr (if installed).
+#' @param nchunks Positive integer. When running in parallel, the jobs are
+#'   grouped into \code{nchunks} contiguous chunks, each processed by one
+#'   future: the globals of \code{tree_fun} are then exported to the workers
+#'   once per chunk instead of once per job, which matters when they carry
+#'   large data. The default \code{1} keeps one future per job. Results stay
+#'   reproducible for a fixed \code{parallel} seed.
 #'
 #' @return A list with one element per element of \code{x}, in the same order.
 #' @keywords internal
-run_forest_trees <- function(x, tree_fun, parallel = TRUE, verbose = FALSE) {
+run_forest_trees <- function(x, tree_fun, parallel = TRUE, verbose = FALSE,
+                             nchunks = 1L) {
   if (!is_valid_future_seed(parallel)) {
     stop('"parallel" must have the same form as the argument "future.seed" of the package "future.apply", for example an integer, a valid L\'Ecuyer seed, TRUE or FALSE.')
   }
@@ -33,24 +40,37 @@ run_forest_trees <- function(x, tree_fun, parallel = TRUE, verbose = FALSE) {
     message('"parallel = FALSE" but a parallel backend with future::plan has been detected. No parallelism will be applied. Consider "parallel = TRUE" to enable parallelism.')
   }
 
-  apply_fun <- if (parallel == FALSE) {
-    function(...) lapply(...)
-  } else {
-    function(...) future.apply::future_lapply(..., future.seed = parallel)
-  }
-
   if (verbose && requireNamespace("progressr", quietly = TRUE)) {
     progressr::handlers(global = TRUE)
     on.exit(progressr::handlers(global = FALSE), add = TRUE)
     p <- progressr::progressor(along = x)
-    apply_fun(x, FUN = function(i) {
-      out <- tree_fun(i)
+    orig_tree_fun <- tree_fun
+    tree_fun <- function(i) {
+      out <- orig_tree_fun(i)
       p(sprintf("tree %d/%d", i, length(x)))
       out
-    })
-  } else {
-    apply_fun(x, FUN = tree_fun)
+    }
   }
+
+  if (parallel == FALSE) {
+    return(lapply(x, FUN = tree_fun))
+  }
+
+  # Group the jobs into nchunks contiguous chunks, one future per chunk, so
+  # that the globals of tree_fun are exported to the workers once per chunk
+  # rather than once per job. Reproducible for a fixed future.seed.
+  nchunks <- max(1L, min(as.integer(nchunks), length(x)))
+  if (nchunks > 1L) {
+    chunks <- split(x, cut(seq_along(x), breaks = nchunks, labels = FALSE))
+    res <- future.apply::future_lapply(
+      seq_along(chunks),
+      FUN = function(ci) lapply(chunks[[ci]], FUN = tree_fun),
+      future.seed = parallel
+    )
+    return(unlist(res, recursive = FALSE))
+  }
+
+  future.apply::future_lapply(x, FUN = tree_fun, future.seed = parallel)
 }
 
 

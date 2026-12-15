@@ -4,7 +4,7 @@
 \alias{run_forest_trees}
 \title{Run tree-growing jobs sequentially or in parallel}
 \usage{
-run_forest_trees(x, tree_fun, parallel = TRUE, verbose = FALSE)
+run_forest_trees(x, tree_fun, parallel = TRUE, verbose = FALSE, nchunks = 1L)
 }
 \arguments{
 \item{x}{Vector of job indices, typically \code{seq_len(Ntree)}.}
@@ -20,6 +20,13 @@ parallel evaluation and is passed as \code{future.seed}. A parallel
 backend must have been registered with \code{\link[future]{plan}}.}
 
 \item{verbose}{If TRUE, report progress with progressr (if installed).}
+
+\item{nchunks}{Positive integer. When running in parallel, the jobs are
+grouped into \code{nchunks} contiguous chunks, each processed by one
+future: the globals of \code{tree_fun} are then exported to the workers
+once per chunk instead of once per job, which matters when they carry
+large data. The default \code{1} keeps one future per job. Results stay
+reproducible for a fixed \code{parallel} seed.}
 }
 \value{
 A list with one element per element of \code{x}, in the same order.

@@ -194,20 +194,21 @@ splitcell_core <- function(vecval,
   used <- which(usecovariates == 1)
   ncov <- length(vecval)
 
+  ### Values of each used covariate over the live pixels/points of the cell,
+  ### subsetted once and reused for the median, the counts and the split
+  vals_pix <- lapply(used, FUN = function(j) vecval[[j]][pix[[j]]])
+  vals_pts <- lapply(used, FUN = function(j) valpts[[j]][pts[[j]]])
+
   ### Median of each used covariate over the live pixels of the cell
-  mediancov <- vapply(
-    used,
-    FUN = function(j) stats::median(vecval[[j]][pix[[j]]]),
-    FUN.VALUE = numeric(1L)
-  )
+  mediancov <- vapply(vals_pix, FUN = stats::median, FUN.VALUE = numeric(1L))
 
   ### Pixel counts on each side of the median split, per used covariate
   nsub_pix <- vapply(
     seq_along(used),
-    FUN = function(k) sum(vecval[[used[k]]][pix[[used[k]]]] < mediancov[k]),
+    FUN = function(k) sum(vals_pix[[k]] < mediancov[k]),
     FUN.VALUE = numeric(1L)
   )
-  npix <- vapply(used, FUN = function(j) length(pix[[j]]), FUN.VALUE = numeric(1L))
+  npix <- vapply(vals_pix, length, FUN.VALUE = numeric(1L))
   nsup_pix <- npix - nsub_pix
   Wsub_all <- areapixel * nsub_pix
   Wsup_all <- areapixel * nsup_pix
@@ -217,12 +218,12 @@ splitcell_core <- function(vecval,
   ### Point counts per covariate
   n1_all <- vapply(
     seq_along(used),
-    FUN = function(k) sum(valpts[[used[k]]][pts[[used[k]]]] < mediancov[k]),
+    FUN = function(k) sum(vals_pts[[k]] < mediancov[k]),
     FUN.VALUE = numeric(1L)
   )
   n2_all <- vapply(
     seq_along(used),
-    FUN = function(k) sum(valpts[[used[k]]][pts[[used[k]]]] >= mediancov[k]),
+    FUN = function(k) sum(vals_pts[[k]] >= mediancov[k]),
     FUN.VALUE = numeric(1L)
   )
 
@@ -250,22 +251,29 @@ splitcell_core <- function(vecval,
   allscr <- rep(NA, ncov)
   allscr[used] <- scr_cov
 
-  id_best_scr <- sort(scr_cov,
-    index.return = T,
-    decreasing = T
-  )$ix[1]
+  # which.max returns the first maximum, the same tie-breaking as
+  # sort(scr_cov, index.return = TRUE, decreasing = TRUE)$ix[1]
+  id_best_scr <- which.max(scr_cov)
 
   split_var <- which.max(allscr)
   split_val <- mediancov[id_best_scr]
 
   ### Live pixels/points on the sub side of the chosen split
-  subpix <- pix[[split_var]][vecval[[split_var]][pix[[split_var]]] < split_val]
-  subpts <- pts[[split_var]][valpts[[split_var]][pts[[split_var]]] < split_val]
+  ### (split_var is necessarily one of the used covariates)
+  k <- which(used == split_var)
+  subpix <- pix[[split_var]][vals_pix[[k]] < split_val]
+  subpts <- pts[[split_var]][vals_pts[[k]] < split_val]
 
-  pixsub <- lapply(pix, FUN = function(idx) idx[idx %in% subpix])
-  pixsup <- lapply(pix, FUN = function(idx) idx[!(idx %in% subpix)])
-  ptssub <- lapply(pts, FUN = function(idx) idx[idx %in% subpts])
-  ptsup <- lapply(pts, FUN = function(idx) idx[!(idx %in% subpts)])
+  ### Children live index sets, via a logical mask over the full grid (much
+  ### faster than a %in% per covariate)
+  insub <- logical(length(vecval[[1]]))
+  insub[subpix] <- TRUE
+  pixsub <- lapply(pix, FUN = function(idx) idx[insub[idx]])
+  pixsup <- lapply(pix, FUN = function(idx) idx[!insub[idx]])
+  inpt <- logical(length(valpts[[1]]))
+  inpt[subpts] <- TRUE
+  ptssub <- lapply(pts, FUN = function(idx) idx[inpt[idx]])
+  ptsup <- lapply(pts, FUN = function(idx) idx[!inpt[idx]])
 
   list(
     split_var = split_var,

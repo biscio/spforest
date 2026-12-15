@@ -234,12 +234,15 @@ tesscovtree <- function(X,
   nodes <- vector("list", cap)
   nodes[[1L]] <- root
   n_nodes <- 1L
-  todo <- 1L
+  todo <- integer(cap) # preallocated FIFO buffer of node IDs to process
+  todo[1L] <- 1L
+  tlen <- 1L
+  head <- 1L
   knew <- 1 # next free node ID offset, as in the previous while-loop version
 
-  while (length(todo) > 0L) {
-    i <- todo[1L]
-    todo <- todo[-1L]
+  while (head <= tlen) {
+    i <- todo[head]
+    head <- head + 1L
     node <- nodes[[i]]
 
     ## Select randomly covariates
@@ -278,6 +281,7 @@ tesscovtree <- function(X,
       if (n_nodes + 2L > cap) {
         cap <- 2L * cap
         length(nodes) <- cap
+        length(todo) <- cap
       }
 
       # Define the children
@@ -315,7 +319,9 @@ tesscovtree <- function(X,
       nodes[[n_nodes + 1L]] <- childleft
       nodes[[n_nodes + 2L]] <- childright
       n_nodes <- n_nodes + 2L
-      todo <- c(todo, c(n_nodes - 1L, n_nodes))
+      tlen <- tlen + 2L
+      todo[tlen - 1L] <- n_nodes - 1L
+      todo[tlen] <- n_nodes
     }
     knew <- n_nodes
     nodes[[i]] <- node

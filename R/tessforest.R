@@ -244,11 +244,16 @@ tesscovforest <- function(X,
   dimcov <- listcovariates[[1]]$dim
   covrangex <- listcovariates[[1]]$xrange
   covrangey <- listcovariates[[1]]$yrange
+  # Covariate values at the points of X, extracted from the covariate images
+  # once per forest; each tree only indexes them (cheap) instead of
+  # re-extracting them with im[Xintree].
+  valpts_all <- lapply(listcovariates, FUN = function(i) i[X])
 
   plantingtree <- function(i) {
     if (p == 0) { # bootstrap case, with replacement
       ptintree <- sample.int(n = X$n, size = X$n, replace = TRUE)
       Xintree <- X[ptintree]
+      valpts <- lapply(valpts_all, FUN = function(v) v[ptintree])
     } else {
       ptintree <- stats::rbinom(n = X$n, size = 1, prob = p)
       safety <- 1
@@ -260,6 +265,7 @@ tesscovforest <- function(X,
         stop("Check your parameters, there is no point sampled in the trees")
       }
       Xintree <- X[ptintree == 1]
+      valpts <- lapply(valpts_all, FUN = function(v) v[ptintree == 1])
     }
 
     tree <- tesscovtree(
@@ -276,7 +282,8 @@ tesscovforest <- function(X,
       randmtry = randmtry,
       score = score,
       threshold = threshold,
-      inforest = TRUE
+      inforest = TRUE,
+      valpts = valpts
     )
 
     return(list(
@@ -293,14 +300,16 @@ tesscovforest <- function(X,
     verbose = verbose
   )
 
-  # Computation of the image
+  # Computation of the image: sum the raw pixel matrices of the trees (they
+  # all share the same grid) and rebuild a single im object from the first
+  # tree, avoiding one im addition (with its window checks) per tree.
   list_im <- lapply(treeinforest, FUN = function(i) {
     i$sptree$im
   })
-  if (p == 0) {
-    imforest <- Reduce("+", list_im) / length(treeinforest)
-  } else {
-    imforest <- Reduce("+", list_im) / length(treeinforest) / p
+  imforest <- list_im[[1L]]
+  imforest$v <- Reduce("+", lapply(list_im, FUN = function(m) m$v)) / length(treeinforest)
+  if (p != 0) {
+    imforest$v <- imforest$v / p
   }
 
   output <- list(

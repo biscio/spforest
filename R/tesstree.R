@@ -111,6 +111,13 @@ tesstree <- function(X,
 #' @param score A score to choose among "lcv", "lcv2", "ent", "star", "ise", "isecv".
 #' @param threshold Minimum threshold to allow to split cell.
 #' @param inforest Logical. Indicates if the function is run in a forest or not.
+#' @param valpts Optionally, the values of each covariate at the points of
+#'   \code{X}, as a list with one numeric vector per element of
+#'   \code{listcovariates} (i.e. \code{lapply(listcovariates, function(i) i[X])}).
+#'   If \code{NULL} (default), they are computed from \code{listcovariates}
+#'   and \code{X}. \code{\link{tesscovforest}} passes them precomputed so that
+#'   they are extracted from the covariate images only once per forest instead
+#'   of once per tree.
 #'
 #' @details
 #' The function generates a spatial intensity 
@@ -178,17 +185,27 @@ tesscovtree <- function(X,
                         randmtry = FALSE,
                         score = "lcv",
                         threshold = spatstat.geom::area(X) / 1e4,
-                        inforest = F) {
-  valpts <- lapply(listcovariates,
-    FUN = function(i) {
-      i[X]
-    }
-  )
+                        inforest = F,
+                        valpts = NULL) {
+  if (is.null(valpts)) {
+    valpts <- lapply(listcovariates,
+      FUN = function(i) {
+        i[X]
+      }
+    )
+  }
+
+  # Sparse cell representation: for each covariate, the indices of the pixels
+  # (resp. points of X) where the cell is live, i.e. where the covariate is
+  # not NA. The full vectors vecval / valpts are kept read-only and shared
+  # by all the nodes of the tree.
+  pix <- lapply(vecval, FUN = function(v) which(!is.na(v)))
+  pts <- lapply(valpts, FUN = function(v) which(!is.na(v)))
 
   root <- new_node(
     nodeID = 1,
-    nodeCov = vecval,
-    nodeValpts = valpts,
+    nodeCov = pix,
+    nodeValpts = pts,
     nX = spatstat.geom::npoints(X),
     areaX = spatstat.geom::area(X$window),
     intensity_pred = spatstat.geom::npoints(X) / spatstat.geom::area(X$window)
@@ -210,114 +227,120 @@ tesscovtree <- function(X,
     return(output)
   }
 
-  intensity_tree <- list(root)
+  # Preallocated node storage. Nodes are appended in growth order and
+  # processed through a FIFO queue of node IDs, which visits the nodes in the
+  # same order as repeatedly scanning the whole node list (breadth-first).
+  cap <- 16L
+  nodes <- vector("list", cap)
+  nodes[[1L]] <- root
+  n_nodes <- 1L
+  todo <- 1L
+  knew <- 1 # next free node ID offset, as in the previous while-loop version
 
-  # Initialise the while loop
-  k <- 0
-  knew <- 1
+  while (length(todo) > 0L) {
+    i <- todo[1L]
+    todo <- todo[-1L]
+    node <- nodes[[i]]
 
-
-  while (k != knew) {
-    k <- length(intensity_tree)
-
-    already_split_node <- sapply(intensity_tree,
-      FUN = function(j) {
-        j$already_split
-      }
+    ## Select randomly covariates
+    usedcov <- rand_covar(
+      listcovariates = listcovariates,
+      mtry = mtry,
+      randmtry = randmtry
     )
 
-    for (i in (1:k)[!already_split_node]) {
-      ## Select randomly covariates
-      usedcov <- rand_covar(
-        listcovariates = listcovariates,
-        mtry = mtry,
-        randmtry = randmtry
+    if (node$nX <= minpts) {
+      res.split <- "Not enough points to attempt to split"
+    }
+    else if (node$areaX <= minvol) {
+      res.split <- "Cells too small to attempt to split"
+    }
+    else {
+      # Split the cell, if the split is valid under the chosen parameters
+      res.split <- splitcell_core(
+        vecval = vecval,
+        valpts = valpts,
+        pix = node$nodeCov,
+        pts = node$nodeValpts,
+        usecovariates = usedcov,
+        areapixel = areapixel,
+        score = score,
+        threshold = threshold
+      )
+    }
+
+    if (is.character(res.split)) {
+      node$status <- 0
+      node$already_split <- TRUE
+      node$whystop <- res.split
+      node$scrsplit <- NA
+    } else {
+      if (n_nodes + 2L > cap) {
+        cap <- 2L * cap
+        length(nodes) <- cap
+      }
+
+      # Define the children
+      areasub <- areapixel * length(res.split$pixsub[[res.split$split_var]])
+      areasup <- areapixel * length(res.split$pixsup[[res.split$split_var]])
+
+      childleft <- new_node(
+        nodeID = knew + 1,
+        nodeCov = res.split$pixsub,
+        nodeValpts = res.split$ptssub,
+        nX = res.split$nsub,
+        areaX = areasub,
+        intensity_pred = res.split$nsub / areasub
       )
 
-      if (intensity_tree[[i]]$nX <= minpts) {
-        res.split <- "Not enough points to attempt to split"
-      } 
-      else if (intensity_tree[[i]]$areaX <= minvol) {
-        res.split <- "Cells too small to attempt to split"
-      }
-      else {
-        # Split the cell, if the split is valid under the chosen parameters
-        res.split <- splitcell(
-          X = X,
-          valpts = intensity_tree[[i]]$nodeValpts,
-          vecval = intensity_tree[[i]]$nodeCov,
-          usecovariates = usedcov,
-          areapixel = areapixel,
-          score = score,
-          threshold = threshold
-        )
-      }
+      childright <- new_node(
+        nodeID = knew + 2,
+        nodeCov = res.split$pixsup,
+        nodeValpts = res.split$ptsup,
+        nX = res.split$nsup,
+        areaX = areasup,
+        intensity_pred = res.split$nsup / areasup
+      )
 
-      if (is.character(res.split)) {
-        intensity_tree[[i]]$status <- 0
-        intensity_tree[[i]]$already_split <- TRUE
-        intensity_tree[[i]]$whystop <- res.split
-        intensity_tree[[i]]$scrsplit <- NA 
-      } else {
-        # Update the parent
-        intensity_tree[[i]]$left_daughter <- knew + 1
-        intensity_tree[[i]]$right_daughter <- knew + 2
-        intensity_tree[[i]]$split_var <- res.split$split_var
-        intensity_tree[[i]]$split_val <- res.split$split_val
-        intensity_tree[[i]]$already_split <- TRUE
-        intensity_tree[[i]]$scrsplit <- res.split$scrsplit 
-        intensity_tree[[i]]$scrdcr <- res.split$scrdcr
+      # Update the parent
+      node$left_daughter <- knew + 1
+      node$right_daughter <- knew + 2
+      node$split_var <- res.split$split_var
+      node$split_val <- res.split$split_val
+      node$already_split <- TRUE
+      node$scrsplit <- res.split$scrsplit
+      node$scrdcr <- res.split$scrdcr
 
-        # Define the children
-        areasub <- (areapixel * sum(!is.na(res.split$sublevels[[res.split$split_var]])))
-        areasup <- (areapixel * sum(!is.na(res.split$suplevels[[res.split$split_var]])))
-
-        childleft <- new_node(
-          nodeID = knew + 1,
-          nodeCov = res.split$sublevels,
-          nodeValpts = res.split$valptssub,
-          nX = res.split$nsub,
-          areaX = areasub,
-          intensity_pred = res.split$nsub / areasub
-        )
-
-        childright <- new_node(
-          nodeID = knew + 2,
-          nodeCov = res.split$suplevels,
-          nodeValpts = res.split$valptssup,
-          nX = res.split$nsup,
-          areaX = areasup,
-          intensity_pred = res.split$nsup / areasup
-        )
-        # append the children
-        intensity_tree <- append(
-          intensity_tree,
-          list(childleft, childright)
-        )
-      }
-      knew <- length(intensity_tree)
+      # Append the children
+      nodes[[n_nodes + 1L]] <- childleft
+      nodes[[n_nodes + 2L]] <- childright
+      n_nodes <- n_nodes + 2L
+      todo <- c(todo, c(n_nodes - 1L, n_nodes))
     }
+    knew <- n_nodes
+    nodes[[i]] <- node
   }
+
+  intensity_tree <- nodes[seq_len(n_nodes)]
 
   idterm <- sapply(intensity_tree, FUN = function(i) {
     i$status
   })
 
-  patchworks <- lapply(intensity_tree[idterm == 0],
-    FUN = function(i) {
-      patchs <- ifelse(!is.na(i$nodeCov[[1]]),
-        i$intensity_pred,
-        0
-      )
-      return(im(
-        matrix(patchs,
-          nrow = dimcov[1],
-          ncol = dimcov[2], byrow = F
-        ),
-        xrange = covrangex,
-        yrange = covrangey
-      ))
-    }
+  # Accumulate the intensity of the terminal cells into a single pixel vector
+  # (terminal cells are disjoint), then build one im object. This avoids
+  # allocating one full image per terminal node and summing them afterwards.
+  imgvec <- numeric(length(vecval[[1]]))
+  for (node in intensity_tree[idterm == 0]) {
+    imgvec[node$nodeCov[[1]]] <- node$intensity_pred
+  }
+  img <- im(
+    matrix(imgvec,
+      nrow = dimcov[1],
+      ncol = dimcov[2], byrow = F
+    ),
+    xrange = covrangex,
+    yrange = covrangey
   )
 
   for (i in seq_along(intensity_tree)) {
@@ -330,7 +353,7 @@ tesscovtree <- function(X,
       tree = intensity_tree,
       X = NULL,
       namecov = names(listcovariates),
-      im = spatstat.geom::as.im(Reduce("+", patchworks), W = X$window)
+      im = spatstat.geom::as.im(img, W = X$window)
     )
   } else {
     output <- list(
@@ -338,7 +361,7 @@ tesscovtree <- function(X,
       X = X,
       namecov = names(listcovariates),
       listcov = listcovariates,
-      im = spatstat.geom::as.im(Reduce("+", patchworks), W = X$window)
+      im = spatstat.geom::as.im(img, W = X$window)
     )
   }
 

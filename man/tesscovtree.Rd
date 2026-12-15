@@ -18,7 +18,8 @@ tesscovtree(
   randmtry = FALSE,
   score = "lcv",
   threshold = spatstat.geom::area(X)/10000,
-  inforest = F
+  inforest = F,
+  valpts = NULL
 )
 }
 \arguments{
@@ -57,6 +58,14 @@ covariates are randomly chosen at each split.}
 \item{threshold}{Minimum threshold to allow to split cell.}
 
 \item{inforest}{Logical. Indicates if the function is run in a forest or not.}
+
+\item{valpts}{Optionally, the values of each covariate at the points of
+\code{X}, as a list with one numeric vector per element of
+\code{listcovariates} (i.e. \code{lapply(listcovariates, function(i) i[X])}).
+If \code{NULL} (default), they are computed from \code{listcovariates}
+and \code{X}. \code{\link{tesscovforest}} passes them precomputed so that
+they are extracted from the covariate images only once per forest instead
+of once per tree.}
 }
 \value{
 A pixel image as

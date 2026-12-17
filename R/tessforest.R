@@ -280,9 +280,31 @@ tesscovforest <- function(X,
   }
   # R callback giving the 0/1 used-covariate vector at each node; it uses
   # R's RNG, so the cpp = TRUE path consumes the same random stream (in the
-  # same order) as the R path.
+  # same order) as the R path. This inlines rand_covar() with the exact same
+  # draws and the same validation, but without the per-call overhead of
+  # building c(rep(1, mtry), rep(0, ...)) and dispatching sample():
+  # sample(v) with length(v) = n is v[sample.int(n)], and v = c(rep(1, mtry),
+  # rep(0, n - mtry)) gives v[p] == as.numeric(p <= mtry).
   rand_covar_fun <- function() {
-    rand_covar(listcovariates = listcov_stub, mtry = mtry, randmtry = randmtry)
+    nbcov <- length(listcov_stub)
+    if (randmtry) {
+      if (mtry > 1) {
+        stop("mtry is strictly larger than one.
+           Decrease it or set randmtry to FALSE")
+      }
+      usedcov <- stats::rbinom(n = nbcov, size = 1, prob = mtry)
+      while (sum(usedcov) == 0) {
+        usedcov <- stats::rbinom(n = nbcov, size = 1, prob = mtry)
+      }
+      return(usedcov)
+    }
+    if (mtry > nbcov) {
+      stop("mtry is larger than the number of covariates.")
+    }
+    if (mtry < 1) {
+      stop("mtry is strictly smaller than one. Increase it or set randmtry to TRUE")
+    }
+    as.numeric(sample.int(nbcov) <= mtry)
   }
 
   plantingtree <- function(i) {

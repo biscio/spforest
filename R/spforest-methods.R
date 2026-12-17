@@ -179,7 +179,7 @@ plot.spforestmesh <- function(x, points = FALSE, colorbar = FALSE, log = FALSE, 
     stop("The package RANN must be installed.")
   }
 
-  if (class(x) != "spforestmesh") {
+  if (!is(x, "spforestmesh")) {
     stop("The object to plot must be of the class spforestmesh")
   }
 

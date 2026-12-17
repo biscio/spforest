@@ -40,7 +40,7 @@ Ops.spforestmesh <- function(e1, e2 = NULL) {
     return(e1)
   }
 
-  if (class(e2) != "spforestmesh") {
+  if (!is(e2, "spforestmesh")) {
     m <- do.call(.Generic, list(e1$tridensity, e2))
   } else {
     m <- do.call(.Generic, list(e1$tridensity, e2$tridensity))

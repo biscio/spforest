@@ -72,3 +72,30 @@ expect_identical(d_c$imforest, d_r$imforest)
 for (t in seq_along(d_r$trees)) {
   expect_identical(d_c$trees[[t]]$tree, d_r$trees[[t]]$tree)
 }
+
+# Grid over seeds, mtry, minvol and p: cpp = TRUE must give the same imforest
+# as the R path for every combination (Ntree kept small to bound the runtime)
+grid_seeds <- c(1, 42, 598, 2024, 99991)
+grid_mtry <- c(1, 7, 15)
+grid_minvol <- c(300, 1000, 10000)
+grid_p <- c(0, 0.5, 0.8)
+for (sd in grid_seeds) {
+  for (mt in grid_mtry) {
+    for (mv in grid_minvol) {
+      for (pp in grid_p) {
+        bg <- modifyList(bench, list(Ntree = 3, minpts = 50, mtry = mt, minvol = mv, p = pp))
+        set.seed(sd)
+        g_r <- do.call(tesscovforest, bg)
+        set.seed(sd)
+        g_c <- do.call(tesscovforest, modifyList(bg, list(cpp = TRUE)))
+        expect_identical(g_c$imforest, g_r$imforest)
+        # full node-by-node tree comparison for one config per seed
+        if (mt == 7 && mv == 300 && pp == 0) {
+          for (t in seq_along(g_r$trees)) {
+            expect_identical(g_c$trees[[t]]$tree, g_r$trees[[t]]$tree)
+          }
+        }
+      }
+    }
+  }
+}

@@ -135,7 +135,8 @@ forest <- tesscovforest(
   Ntree = 3,
   minpts = 100,
   mtry = 2,
-  p = 0
+  p = 0,
+  parallel = FALSE
 )
 plot(forest)
 }

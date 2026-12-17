@@ -4,7 +4,7 @@
 \alias{boxplot.spforest}
 \title{Boxplot forest}
 \usage{
-boxplot(x = forest)
+\method{boxplot}{spforest}(x, viptype = 4, ...)
 }
 \arguments{
 \item{x}{A \code{\link{spforest.object}} with \code{listcov} not \code{NULL}.}
@@ -32,7 +32,8 @@ forest <- spforest(
   listcovariates = spatstat.data::bei.extra,
   Ntree = 3,
   minpts = 300,
-  mtry = 1
+  mtry = 1,
+  parallel = FALSE
 )
 boxplot(forest)
 }

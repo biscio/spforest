@@ -20,9 +20,9 @@ data("humface")
 
 features <- features_mesh(humface)
 tricenter <- features$tricenter
-nearest <- RANN::nn2(tricenter, rbind(humface$vb\link[=1:3]{, 7440}), k = 2000) # k = 1 => plus proche
+nearest <- RANN::nn2(tricenter, rbind(humface$vb[, 7440][1:3]), k = 2000) # k = 1 => plus proche
 meshspot <- humface
-meshspot$it <- meshspot$it\link{, nearest$nn.idx}
+meshspot$it <- meshspot$it[, nearest$nn.idx]
 
 set.seed(28)
 X <- dummypponmesh(mesh = meshspot, n = 300, weights = FALSE)
@@ -31,14 +31,14 @@ Z <- Y
 Z$pp <- rbind(X$pp, Y$pp)
 
 g <- function(pts) {
-(0.2 * pts\link{1} - 0.9 * pts\link{2} + pts\link{3} + 70) < 0
+(0.2 * pts[1] - 0.9 * pts[2] + pts[3] + 70) < 0
 }
 
-idside <- sapply(1:dim(Z$pp)\link{1}, FUN = function(i) {
-g(Z$pp\link{i, })
+idside <- sapply(1:dim(Z$pp)[1], FUN = function(i) {
+g(Z$pp[i, ])
 })
 
-simppface <- list(mesh = Z$mesh, pp = Z$pp\link{!idside,})
+simppface <- list(mesh = Z$mesh, pp = Z$pp[!idside,])
 
 save(simppface, file = "simppface.rda", compress = "xz")
 }

@@ -53,7 +53,8 @@
 #'   gamma = 100,
 #'   dimyx = c(101, 201),
 #'   test.connected = FALSE,
-#'   Ntree = 5
+#'   Ntree = 5,
+#'   parallel = FALSE
 #' )
 #' plot(Z)
 tessforest <- function(X,
@@ -212,7 +213,8 @@ tessforest <- function(X,
 #'   Ntree = 3,
 #'   minpts = 100,
 #'   mtry = 2,
-#'   p = 0
+#'   p = 0,
+#'   parallel = FALSE
 #' )
 #' plot(forest)
 tesscovforest <- function(X,

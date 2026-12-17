@@ -44,7 +44,7 @@
 #'   dimyx = c(101, 201),
 #'   test.connected = FALSE
 #' )
-#' plot(Z)
+#' plot(Z$intensityim)
 tesstree <- function(X,
                      gamma = 100,
                      dimyx = c(128, 128),

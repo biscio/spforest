@@ -88,14 +88,16 @@
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 5,
 #'   minpts = 200,
-#'   mtry = 2
+#'   mtry = 2,
+#'   parallel = FALSE
 #' )
 #' plot(forestwithcov)
 #' forestwithtoutcov <- spforest(
 #'   X = spatstat.data::bei,
 #'   gamma = 50,
 #'   dimyx = c(101, 201),
-#'   Ntree = 100
+#'   Ntree = 100,
+#'   parallel = FALSE
 #' )
 #' plot(forestwithtoutcov)
 #' \dontrun{

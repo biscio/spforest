@@ -18,7 +18,7 @@ A list with four elements: \code{tricenter}, the centres of each triangle;
 Compute centres, areas, vertices, faces of triangular 3D mesh
 }
 \examples{
-#' library(Rvcg)
+library(Rvcg)
 data("humface")
 
 features <- features_mesh(humface)

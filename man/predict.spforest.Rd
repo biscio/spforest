@@ -44,7 +44,8 @@ RFI <- spforest(
   listcovariates = spatstat.data::bei.extra,
   Ntree = 10,
   minpts = 200,
-  mtry = 1
+  mtry = 1,
+  parallel = FALSE
 )
 predict(RFI, c(100, 100))
 newloc <- spatstat.random::runifpoint(n = 10, win = spatstat.data::bei$w)

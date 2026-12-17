@@ -34,7 +34,7 @@ forest <- spforest(
   Ntree = 3,
   minpts = 300,
   mtry = 1,
-  parallel = F
+  parallel = FALSE
 )
 vipplot(forest, sorted = TRUE)
 }

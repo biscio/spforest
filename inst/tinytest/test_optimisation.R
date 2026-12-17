@@ -37,22 +37,25 @@ bench <- list(
   parallel = FALSE
 )
 
-# Overall performances
+# Overall performances (only run when the microbenchmark package is available;
+# it is not in Suggests, so guard with requireNamespace)
 
 microbench_file <- file.path(out_dir, "overalltime.rds")
-overalltime <- microbenchmark::microbenchmark(do.call(spforest, bench),
-                                              times = 50)
-if (!file.exists(microbench_file)) {
-  written <- tryCatch({
-    saveRDS(overalltime, microbench_file)
-    TRUE
-  }, error = function(e) FALSE)
-  if (written) {
-    message("Recorded reference imforest: ", normalizePath(microbench_file))
-  } else {
-    microbench_file <- file.path(tempdir(), basename(microbench_file))
-    saveRDS(forest_seq$imforest, microbench_file)
-    message("Test directory not writable; reference imforest saved to ", microbench_file)
+if (requireNamespace("microbenchmark", quietly = TRUE)) {
+  overalltime <- microbenchmark::microbenchmark(do.call(spforest, bench),
+                                                times = 50)
+  if (!file.exists(microbench_file)) {
+    written <- tryCatch({
+      saveRDS(overalltime, microbench_file)
+      TRUE
+    }, error = function(e) FALSE)
+    if (written) {
+      message("Recorded overall timings: ", normalizePath(microbench_file))
+    } else {
+      microbench_file <- file.path(tempdir(), basename(microbench_file))
+      saveRDS(overalltime, microbench_file)
+      message("Test directory not writable; overall timings saved to ", microbench_file)
+    }
   }
 }
 

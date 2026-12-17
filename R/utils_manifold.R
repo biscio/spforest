@@ -193,7 +193,7 @@ sample_points_manifold <- function(tricenter,
 #' @export
 #'
 #' @examples
-#' #' library(Rvcg)
+#' library(Rvcg)
 #' data("humface")
 #'
 #' features <- features_mesh(humface)
@@ -220,8 +220,8 @@ features_mesh <- function(mesh) {
 #' Tree intensity on 3D manifold
 #'
 #' @param intensity Number of dummy points to sample
-#' @param triangle_centers Centres of each triangle of the mesh
-#' @param triangle_areas Areas of each triangle of the mesh
+#' @param tricenter Centres of each triangle of the mesh
+#' @param triarea Areas of each triangle of the mesh
 #' @param vertices Coordinates of each triange vertex in the mesh
 #' @param faces Indices of each triangle vertex in the mesh
 #' @param pointsech Coordinates of each point of the observed point pattern on the mesh

@@ -63,7 +63,7 @@ score.split <- function(n1, n2, W1area, W2area, score = "lcv") {
 #' @export
 #'
 #' @examples
-#' score.split(5, 5)
+#' score.pp(n0 = 5, W0area = 5)
 score.pp <- function(n0, W0area, score = "lcv") {
   stopifnot(score %in% c("lcv", "lcv2", "ent", "star", "ise", "isecv"))
 

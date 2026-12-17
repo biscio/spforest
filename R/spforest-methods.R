@@ -53,7 +53,8 @@ NULL
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 3,
 #'   minpts = 300,
-#'   mtry = 1
+#'   mtry = 1,
+#'   parallel = FALSE
 #' )
 #' print(forest)
 print.spforest <- function(x, ...) {
@@ -107,7 +108,8 @@ print.spforest <- function(x, ...) {
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 10,
 #'   minpts = 200,
-#'   mtry = 1
+#'   mtry = 1,
+#'   parallel = FALSE
 #' )
 #' predict(RFI, c(100, 100))
 #' newloc <- spatstat.random::runifpoint(n = 10, win = spatstat.data::bei$w)
@@ -143,7 +145,8 @@ predict.spforest <- function(object, newdata, ...) {
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 3,
 #'   minpts = 300,
-#'   mtry = 1
+#'   mtry = 1,
+#'   parallel = FALSE
 #' )
 #' plot(forest)
 plot.spforest <- function(x, ..., main = "Spatial Intensity Forest") {
@@ -156,8 +159,11 @@ plot.spforest <- function(x, ..., main = "Spatial Intensity Forest") {
 #' Plot a \code{\link{spforest.object}}.
 #'
 #' @param x A spforestmesh object
+#' @param points Logical. If TRUE, also plot the points of the pattern.
+#' @param colorbar Logical. If TRUE, add a colorbar.
+#' @param log Logical. If TRUE, plot the log of the intensity.
+#' @param offset Offset added before taking the log.
 #' @param ... additional arguments
-#' @param main A title for the plot.
 #'
 #' @details details
 #' @export
@@ -167,8 +173,8 @@ plot.spforest <- function(x, ..., main = "Spatial Intensity Forest") {
 #' elev= spatstat.data::bei.extra$elev)
 #' forest <- spforest(X = res)
 #' ## Open an RGL window with the package rgl
-#' plot.spforestmesh(log(forest+exp(-8)))
-plot.spforestmesh <- function(x, points = FALSE, colorbar = FALSE, log = F, offset = exp(-8), ...) {
+#' plot(log(forest+exp(-8)))
+plot.spforestmesh <- function(x, points = FALSE, colorbar = FALSE, log = FALSE, offset = exp(-8), ...) {
   if (!requireNamespace("rgl", quietly = TRUE)) {
     stop("The package RANN must be installed.")
   }
@@ -216,7 +222,8 @@ plot.spforestmesh <- function(x, points = FALSE, colorbar = FALSE, log = F, offs
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 3,
 #'   minpts = 300,
-#'   mtry = 1
+#'   mtry = 1,
+#'   parallel = FALSE
 #' )
 #' as.im(forest)
 as.im.spforest <- function(X, ...) {
@@ -250,14 +257,16 @@ as.im.spforest <- function(X, ...) {
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 3,
 #'   minpts = 300,
-#'   mtry = 1
+#'   mtry = 1,
+#'   parallel = FALSE
 #' )
 #' forest2 <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 5,
 #'   minpts = 300,
-#'   mtry = 1
+#'   mtry = 1,
+#'   parallel = FALSE
 #' )
 #' merge(forest1, forest2)
 merge.spforest <- function(x, y, ...) {
@@ -309,7 +318,8 @@ merge.spforest <- function(x, y, ...) {
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 3,
 #'   minpts = 300,
-#'   mtry = 1
+#'   mtry = 1,
+#'   parallel = FALSE
 #' )
 #' smallforest <- extractforest(
 #'   forest = bigforest,

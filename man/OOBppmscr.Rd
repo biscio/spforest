@@ -31,7 +31,7 @@ forest <- spforest(
   Ntree = 3,
   minpts = 300,
   mtry = 1,
-  parallel = F
+  parallel = FALSE
 )
 # OOBppmscr(forest, covariates = spatstat.data::bei.extra)
 }

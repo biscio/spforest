@@ -57,5 +57,5 @@ Z <- tesstree(
   dimyx = c(101, 201),
   test.connected = FALSE
 )
-plot(Z)
+plot(Z$intensityim)
 }

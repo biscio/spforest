@@ -80,7 +80,8 @@ Z <- tessforest(
   gamma = 100,
   dimyx = c(101, 201),
   test.connected = FALSE,
-  Ntree = 5
+  Ntree = 5,
+  parallel = FALSE
 )
 plot(Z)
 }

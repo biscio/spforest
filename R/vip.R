@@ -15,7 +15,8 @@
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 3,
 #'   minpts = 300,
-#'   mtry = 1
+#'   mtry = 1,
+#'   parallel = FALSE
 #' )
 #' importance(forest, id_cov = 1)
 importance <- function(forest, id_cov, viptype = 4) {
@@ -134,7 +135,8 @@ importance <- function(forest, id_cov, viptype = 4) {
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 3,
 #'   minpts = 300,
-#'   mtry = 1
+#'   mtry = 1,
+#'   parallel = FALSE
 #' )
 #' vip(forest)
 vip <- function(forest, viptype = 4, treesdetails = FALSE) {
@@ -195,7 +197,7 @@ vip <- function(forest, viptype = 4, treesdetails = FALSE) {
 #'   Ntree = 3,
 #'   minpts = 300,
 #'   mtry = 1,
-#'   parallel = F
+#'   parallel = FALSE
 #' )
 #' vipplot(forest, sorted = TRUE)
 vipplot <- function(x,
@@ -238,8 +240,7 @@ vipplot <- function(x,
 #' Plot the boxplot of the importance of each covariate
 #' in each tree of the random forest intensity
 #'
-#' @usage boxplot(x = forest)
-#'
+#' @importFrom graphics boxplot
 #' @param x A \code{\link{spforest.object}} with \code{listcov} not \code{NULL}.
 #' @param ... Arguments passed to \code{\link[graphics]{boxplot}}.
 #'
@@ -259,7 +260,8 @@ vipplot <- function(x,
 #'   listcovariates = spatstat.data::bei.extra,
 #'   Ntree = 3,
 #'   minpts = 300,
-#'   mtry = 1
+#'   mtry = 1,
+#'   parallel = FALSE
 #' )
 #' boxplot(forest)
 boxplot.spforest <- function(x, viptype = 4, ...) {

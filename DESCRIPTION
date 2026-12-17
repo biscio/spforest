@@ -16,8 +16,12 @@ Imports:
     future,
     future.apply,
     graphics,
+    grDevices,
+    methods,
     spatstat.model,
-    spatstat.random
+    spatstat.random,
+    stats,
+    utils
 Suggests: 
     fields,
     knitr,

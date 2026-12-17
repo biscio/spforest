@@ -1,5 +1,9 @@
 #' Find the small pixel area in list of images
 #'
+#' @importFrom grDevices colorRamp colorRampPalette rgb
+#' @importFrom methods is
+#' @importFrom stats IQR runif sd setNames
+#' @importFrom utils getFromNamespace
 #' @param x an im object
 #'
 #' @return A number.
@@ -215,7 +219,7 @@ findparent <- function(ID, idleft, idright) {
 #' @examples
 #' Z <- beisoilres[[1]]
 #' X <- bei
-#' Y <- cut(Z, quantile(Z), include.lowest = T)
+#' Y <- cut(Z, quantile(Z), include.lowest = TRUE)
 #' plot(Y)
 #' imfcttoreal(Z = Y, X = X)
 imfcttoreal <- function(Z, X) {

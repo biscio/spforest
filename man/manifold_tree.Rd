@@ -9,15 +9,15 @@ manifold_tree(intensity, tricenter, triarea, vertices, faces, pointsech)
 \arguments{
 \item{intensity}{Number of dummy points to sample}
 
+\item{tricenter}{Centres of each triangle of the mesh}
+
+\item{triarea}{Areas of each triangle of the mesh}
+
 \item{vertices}{Coordinates of each triange vertex in the mesh}
 
 \item{faces}{Indices of each triangle vertex in the mesh}
 
 \item{pointsech}{Coordinates of each point of the observed point pattern on the mesh}
-
-\item{triangle_centers}{Centres of each triangle of the mesh}
-
-\item{triangle_areas}{Areas of each triangle of the mesh}
 }
 \value{
 A numeric vector of length equal to the number of triangles,

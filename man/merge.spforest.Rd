@@ -33,14 +33,16 @@ forest1 <- spforest(
   listcovariates = spatstat.data::bei.extra,
   Ntree = 3,
   minpts = 300,
-  mtry = 1
+  mtry = 1,
+  parallel = FALSE
 )
 forest2 <- spforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
   Ntree = 5,
   minpts = 300,
-  mtry = 1
+  mtry = 1,
+  parallel = FALSE
 )
 merge(forest1, forest2)
 }

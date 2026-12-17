@@ -113,5 +113,5 @@ is_valid_future_seed <- function(seed) {
     return(length(seed) == 1L)
   }
 
-  future:::is_lecyer_cmrg_seed(seed) || (is.numeric(seed) && length(seed) == 1L && is.finite(seed))
+  getFromNamespace("is_lecyer_cmrg_seed", "future")(seed) || (is.numeric(seed) && length(seed) == 1L && is.finite(seed))
 }

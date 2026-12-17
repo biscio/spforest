@@ -27,7 +27,7 @@ oob_points <- function(forest, i) {
 #'   Ntree = 3,
 #'   minpts = 300,
 #'   mtry = 1,
-#'   parallel = F
+#'   parallel = FALSE
 #' )
 #' OOBscr(forest)
 OOBscr <- function(forest) {
@@ -62,7 +62,8 @@ OOBscr <- function(forest) {
 #'
 #' @param X The point pattern as a \code{\link[spatstat.geom]{ppp}} .
 #' @param listcovariates list of covariates
-#' @param params A list containing entries mtry, minpts and, optionally, Ntree.
+#' @param params A list containing entries mtry, minpts and minvol, and,
+#'   optionally, Ntree.
 #' @param ... Other arguments passed to spforest.
 #'
 #' @details
@@ -70,14 +71,15 @@ OOBscr <- function(forest) {
 #' arguments given in params. If Ntree is not given, it is set to 50 by defaults.
 #' The arguments ... are passed to the function \code{\link{spforest}}.
 #'
-#' @return A dataframe with 3 columns: mtry, minpts and OOB
+#' @return A dataframe with one column per entry of \code{params}, plus an
+#'   OOB column.
 #' @export
 #'
 #' @examples
 #' X <- spatstat.data::bei
 #' listcovariates <- spatstat.data::bei.extra
-#' params <- list(mtry = c(1, 2), minpts = c(200, 300, 500), Ntree = 10)
-#' OOBoptim(X = X, listcovariates = listcovariates, params = params, parallel = F)
+#' params <- list(mtry = c(1, 2), minpts = c(200, 300, 500), minvol = 50000, Ntree = 10)
+#' OOBoptim(X = X, listcovariates = listcovariates, params = params, parallel = FALSE)
 OOBoptim <- function(X, listcovariates, params, ...) {
   if (!"mtry" %in% names(params)) {
     stop("The arguments 'params' must have an entry named 'mtry'.")
@@ -133,7 +135,7 @@ OOBoptim <- function(X, listcovariates, params, ...) {
 #'   Ntree = 3,
 #'   minpts = 300,
 #'   mtry = 1,
-#'   parallel = F
+#'   parallel = FALSE
 #' )
 #' # OOBppmscr(forest, covariates = spatstat.data::bei.extra)
 OOBppmscr <- function(forest, covariates, parallel = TRUE) {

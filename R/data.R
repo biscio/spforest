@@ -16,7 +16,7 @@
 #' @description Contains the soil data of bei put at the same resolution and smoothed 
 #' by kriging.
 #' It has been obtained with the following code. One need to download the bci 
-#' data on \link{http://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
+#' data on \url{http://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
 #' library(gstat)
 #' library(sp)
 #' 
@@ -47,7 +47,7 @@
 #'                       psill = 4.54,
 #'                       effrange = 179.1,
 #'                       block = c(20, 20)) {
-#'   mod <- lm(boxcox(bci.blocks20[[z]]) ~ poly(x, y, degree = degreg),
+#'   mod <- lm(boxcox(bci.blocks20\[\[z\]\]) ~ poly(x, y, degree = degreg),
 #'     data = bci.blocks20
 #'   )
 #'   spatialres <- data.frame(
@@ -85,7 +85,7 @@
 #'     block = block
 #'   )
 #' 
-#'   newval <- res.kriged[["var1.pred"]] + predict(mod, as.data.frame(newgrid))
+#'   newval <- res.kriged\[\["var1.pred"\]\] + predict(mod, as.data.frame(newgrid))
 #' 
 #'   mat <- matrix(boxcoxinv(newval),
 #'     nrow = length(newseqx),
@@ -93,7 +93,7 @@
 #'     byrow = F
 #'   )
 #' 
-#'   return(as.im(t(mat), W = as.owin(bei.extra[[1]])))
+#'   return(as.im(t(mat), W = as.owin(bei.extra\[\[1\]\])))
 #' }
 #' 
 #' argu <- data.frame(
@@ -252,9 +252,9 @@
 #'
 #'features <- features_mesh(humface)
 #'tricenter <- features$tricenter
-#'nearest <- RANN::nn2(tricenter, rbind(humface$vb[, 7440][1:3]), k = 2000) # k = 1 => plus proche
+#'nearest <- RANN::nn2(tricenter, rbind(humface$vb\[, 7440\]\[1:3\]), k = 2000) # k = 1 => plus proche
 #'meshspot <- humface
-#'meshspot$it <- meshspot$it[, nearest$nn.idx]
+#'meshspot$it <- meshspot$it\[, nearest$nn.idx\]
 #'
 #'set.seed(28)
 #'X <- dummypponmesh(mesh = meshspot, n = 300, weights = FALSE)
@@ -263,14 +263,14 @@
 #'Z$pp <- rbind(X$pp, Y$pp)
 #'
 #'g <- function(pts) {
-#'  (0.2 * pts[1] - 0.9 * pts[2] + pts[3] + 70) < 0
+#'  (0.2 * pts\[1\] - 0.9 * pts\[2\] + pts\[3\] + 70) < 0
 #'}
 #'
-#'idside <- sapply(1:dim(Z$pp)[1], FUN = function(i) {
-#'  g(Z$pp[i, ])
+#'idside <- sapply(1:dim(Z$pp)\[1\], FUN = function(i) {
+#'  g(Z$pp\[i, \])
 #'})
 #'
-#'simppface <- list(mesh = Z$mesh, pp = Z$pp[!idside,])
+#'simppface <- list(mesh = Z$mesh, pp = Z$pp\[!idside,\])
 #'
 #'save(simppface, file = "simppface.rda", compress = "xz")
 #' @format A list of two elements: "mesh" and "pp". 

@@ -4,14 +4,20 @@
 \alias{plot.spforestmesh}
 \title{Plot spatial intensity forest on a manifold}
 \usage{
-\method{plot}{spforestmesh}(x, points = FALSE, colorbar = FALSE, log = F, offset = exp(-8), ...)
+\method{plot}{spforestmesh}(x, points = FALSE, colorbar = FALSE, log = FALSE, offset = exp(-8), ...)
 }
 \arguments{
 \item{x}{A spforestmesh object}
 
-\item{...}{additional arguments}
+\item{points}{Logical. If TRUE, also plot the points of the pattern.}
 
-\item{main}{A title for the plot.}
+\item{colorbar}{Logical. If TRUE, add a colorbar.}
+
+\item{log}{Logical. If TRUE, plot the log of the intensity.}
+
+\item{offset}{Offset added before taking the log.}
+
+\item{...}{additional arguments}
 }
 \description{
 Plot a \code{\link{spforest.object}}.
@@ -24,5 +30,5 @@ res <- pptomesh(X=spatstat.data::bei,
 elev= spatstat.data::bei.extra$elev)
 forest <- spforest(X = res)
 ## Open an RGL window with the package rgl
-plot.spforestmesh(log(forest+exp(-8)))
+plot(log(forest+exp(-8)))
 }

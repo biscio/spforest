@@ -18,7 +18,7 @@ bcismooth
 Contains the soil data of bei put at the same resolution and smoothed
 by kriging.
 It has been obtained with the following code. One need to download the bci
-data on \link{http://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
+data on \url{http://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
 library(gstat)
 library(sp)
 
@@ -49,7 +49,7 @@ nugget = 0.9552,
 psill = 4.54,
 effrange = 179.1,
 block = c(20, 20)) {
-mod <- lm(boxcox(bci.blocks20[\link{z}]) ~ poly(x, y, degree = degreg),
+mod <- lm(boxcox(bci.blocks20[[z]]) ~ poly(x, y, degree = degreg),
 data = bci.blocks20
 )
 spatialres <- data.frame(
@@ -87,7 +87,7 @@ model = res.fit,
 block = block
 )
 
-newval <- res.kriged[\link{"var1.pred"}] + predict(mod, as.data.frame(newgrid))
+newval <- res.kriged[["var1.pred"]] + predict(mod, as.data.frame(newgrid))
 
 mat <- matrix(boxcoxinv(newval),
 nrow = length(newseqx),
@@ -95,7 +95,7 @@ ncol = length(newseqy),
 byrow = F
 )
 
-return(as.im(t(mat), W = as.owin(bei.extra[\link{1}])))
+return(as.im(t(mat), W = as.owin(bei.extra[[1]])))
 }
 
 argu <- data.frame(

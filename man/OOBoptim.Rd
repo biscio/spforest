@@ -11,12 +11,14 @@ OOBoptim(X, listcovariates, params, ...)
 
 \item{listcovariates}{list of covariates}
 
-\item{params}{A list containing entries mtry, minpts and, optionally, Ntree.}
+\item{params}{A list containing entries mtry, minpts and minvol, and,
+optionally, Ntree.}
 
 \item{...}{Other arguments passed to spforest.}
 }
 \value{
-A dataframe with 3 columns: mtry, minpts and OOB
+A dataframe with one column per entry of \code{params}, plus an
+OOB column.
 }
 \description{
 Find best OOB parameter combination
@@ -29,6 +31,6 @@ The arguments ... are passed to the function \code{\link{spforest}}.
 \examples{
 X <- spatstat.data::bei
 listcovariates <- spatstat.data::bei.extra
-params <- list(mtry = c(1, 2), minpts = c(200, 300, 500), Ntree = 10)
-OOBoptim(X = X, listcovariates = listcovariates, params = params, parallel = F)
+params <- list(mtry = c(1, 2), minpts = c(200, 300, 500), minvol = 50000, Ntree = 10)
+OOBoptim(X = X, listcovariates = listcovariates, params = params, parallel = FALSE)
 }

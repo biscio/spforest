@@ -20,5 +20,5 @@ A number
 Score parent
 }
 \examples{
-score.split(5, 5)
+score.pp(n0 = 5, W0area = 5)
 }

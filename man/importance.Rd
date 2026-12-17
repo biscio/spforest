@@ -27,7 +27,8 @@ forest <- spforest(
   listcovariates = spatstat.data::bei.extra,
   Ntree = 3,
   minpts = 300,
-  mtry = 1
+  mtry = 1,
+  parallel = FALSE
 )
 importance(forest, id_cov = 1)
 }

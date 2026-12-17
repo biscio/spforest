@@ -23,7 +23,7 @@ with the corresponding intensity value computed from the point pattern X.
 \examples{
 Z <- beisoilres[[1]]
 X <- bei
-Y <- cut(Z, quantile(Z), include.lowest = T)
+Y <- cut(Z, quantile(Z), include.lowest = TRUE)
 plot(Y)
 imfcttoreal(Z = Y, X = X)
 }

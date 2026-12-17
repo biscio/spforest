@@ -150,6 +150,10 @@ tessforest <- function(X,
 #'   See \code{\link[future.apply]{future_lapply}} and the
 #'   \href{https://future.futureverse.org/index.html}{future package documentation}
 #'   for details on supported backends and seed formats.
+#' @param cpp Logical. If \code{TRUE}, each tree is grown by the C++
+#'   implementation (compiled from \code{src/}) instead of the R code; with
+#'   the same RNG stream the results are identical. If \code{FALSE} (default),
+#'   the R implementation is used.
 #'
 #' @details
 #' The function grows \code{Ntree} covariate-based intensity trees with
@@ -228,7 +232,8 @@ tesscovforest <- function(X,
                           score = "lcv",
                           threshold = smallest_pixelarea(listcovariates),
                           verbose = FALSE,
-                          parallel = TRUE) {
+                          parallel = TRUE,
+                          cpp = FALSE) {
   if (!do.call(spatstat.geom::compatible.im, unname(listcovariates))) {
     listcovariates <- do.call(
       spatstat.geom::harmonise.im,
@@ -261,11 +266,24 @@ tesscovforest <- function(X,
     names(listcovariates)
   )
 
+  # Precomputed inputs for the C++ tree growth (used when cpp = TRUE)
+  vecmat <- do.call(cbind, vecval)   # npix x ncov
+  valmat <- do.call(cbind, valpts_all) # npoints(X) x ncov
+  area_window <- spatstat.geom::area(X$window)
+  score_id <- match(score, c("lcv", "lcv2", "ent", "star", "ise", "isecv"))
+  if (is.na(score_id)) {
+    stop('score must be one of "lcv", "lcv2", "ent", "star", "ise", "isecv"')
+  }
+  # R callback giving the 0/1 used-covariate vector at each node; it uses
+  # R's RNG, so the cpp = TRUE path consumes the same random stream (in the
+  # same order) as the R path.
+  rand_covar_fun <- function() {
+    rand_covar(listcovariates = listcov_stub, mtry = mtry, randmtry = randmtry)
+  }
+
   plantingtree <- function(i) {
     if (p == 0) { # bootstrap case, with replacement
       ptintree <- sample.int(n = X$n, size = X$n, replace = TRUE)
-      Xintree <- X[ptintree]
-      valpts <- lapply(valpts_all, FUN = function(v) v[ptintree])
     } else {
       ptintree <- stats::rbinom(n = X$n, size = 1, prob = p)
       safety <- 1
@@ -276,27 +294,80 @@ tesscovforest <- function(X,
       if (safety > 1e3) {
         stop("Check your parameters, there is no point sampled in the trees")
       }
-      Xintree <- X[ptintree == 1]
-      valpts <- lapply(valpts_all, FUN = function(v) v[ptintree == 1])
     }
 
-    tree <- tesscovtree(
-      X = Xintree,
-      vecval = vecval,
-      areapixel = areapixel,
-      dimcov = dimcov,
-      covrangex = covrangex,
-      covrangey = covrangey,
-      listcovariates = listcov_stub,
-      minpts = minpts,
-      minvol = minvol,
-      mtry = mtry,
-      randmtry = randmtry,
-      score = score,
-      threshold = threshold,
-      inforest = TRUE,
-      valpts = valpts
-    )
+    if (!cpp) {
+      # The R tree growth needs the thinned pattern and the covariate values
+      # at its points; the cpp path only needs row indices into valmat.
+      Xintree <- if (p == 0) X[ptintree] else X[ptintree == 1]
+      valpts <- lapply(valpts_all, FUN = function(v) v[if (p == 0) ptintree else which(ptintree == 1)])
+    }
+
+    if (cpp) {
+      # tesscovtree_cpp expects 1-based row indices into valmat: the
+      # bootstrap sample itself, or the positions kept by the thinning mask
+      ptidx <- if (p == 0) ptintree else which(ptintree == 1)
+      res <- tesscovtree_cpp(
+        vecmat = vecmat,
+        valmat = valmat,
+        ptintree = ptidx,
+        area_window = area_window,
+        areapixel = areapixel,
+        minpts = minpts,
+        minvol = minvol,
+        score_id = score_id,
+        threshold = threshold,
+        rand_covar = rand_covar_fun
+      )
+      if (res$early) {
+        root <- new_node(
+          nodeID = 1,
+          nodeCov = NULL,
+          nodeValpts = NULL,
+          nX = length(ptidx),
+          areaX = area_window,
+          intensity_pred = res$const
+        )
+        root$status <- 0
+        tree <- list(
+          tree = list(root),
+          X = if (p == 0) X[ptintree] else X[ptintree == 1],
+          namecov = names(listcovariates),
+          im = spatstat.geom::as.im(res$const, W = X$window)
+        )
+      } else {
+        img <- im(
+          matrix(res$im, nrow = dimcov[1], ncol = dimcov[2], byrow = F),
+          xrange = covrangex,
+          yrange = covrangey
+        )
+        tree <- list(
+          tree = res$nodes,
+          X = NULL,
+          namecov = names(listcovariates),
+          im = spatstat.geom::as.im(img, W = X$window)
+        )
+      }
+      class(tree) <- "sptree"
+    } else {
+      tree <- tesscovtree(
+        X = Xintree,
+        vecval = vecval,
+        areapixel = areapixel,
+        dimcov = dimcov,
+        covrangex = covrangex,
+        covrangey = covrangey,
+        listcovariates = listcov_stub,
+        minpts = minpts,
+        minvol = minvol,
+        mtry = mtry,
+        randmtry = randmtry,
+        score = score,
+        threshold = threshold,
+        inforest = TRUE,
+        valpts = valpts
+      )
+    }
 
     return(list(
       sptree = tree,

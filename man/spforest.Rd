@@ -19,7 +19,8 @@ spforest(
   dimyx = c(50, 50),
   test.connected = FALSE,
   verbose = FALSE,
-  parallel = TRUE
+  parallel = TRUE,
+  cpp = FALSE
 )
 }
 \arguments{
@@ -94,6 +95,13 @@ returns an error.
 See \code{\link[future.apply]{future_lapply}} and the
 \href{https://future.futureverse.org/index.html}{future package documentation}
 for details on supported backends and seed formats.}
+
+\item{cpp}{Logical. Only used when \code{listcovariates} is not \code{NULL}
+(i.e. when the forest is computed by \code{\link{tesscovforest}}): if
+\code{TRUE}, each tree is grown by the C++ implementation compiled from
+\code{src/} instead of the R code; with the same RNG stream the results
+are identical. If \code{FALSE} (default), the R implementation is used.
+Ignored for tessellation-based and manifold forests.}
 }
 \value{
 An object of class \code{\link{spforest}} (see

@@ -16,7 +16,8 @@ tesscovforest(
   score = "lcv",
   threshold = smallest_pixelarea(listcovariates),
   verbose = FALSE,
-  parallel = TRUE
+  parallel = TRUE,
+  cpp = FALSE
 )
 }
 \arguments{
@@ -73,6 +74,11 @@ returns an error.
 See \code{\link[future.apply]{future_lapply}} and the
 \href{https://future.futureverse.org/index.html}{future package documentation}
 for details on supported backends and seed formats.}
+
+\item{cpp}{Logical. If \code{TRUE}, each tree is grown by the C++
+implementation (compiled from \code{src/}) instead of the R code; with
+the same RNG stream the results are identical. If \code{FALSE} (default),
+the R implementation is used.}
 }
 \value{
 An object of class \code{\link{spforest}} (see

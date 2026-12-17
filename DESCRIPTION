@@ -13,6 +13,7 @@ Depends:
     R (>= 3.5),
     spatstat.geom (>= 3.3-2)
 Imports: 
+    Rcpp,
     future,
     future.apply,
     graphics,
@@ -22,6 +23,8 @@ Imports:
     spatstat.random,
     stats,
     utils
+LinkingTo:
+    Rcpp
 Suggests: 
     fields,
     knitr,

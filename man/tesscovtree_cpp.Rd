@@ -18,35 +18,24 @@ tesscovtree_cpp(
 )
 }
 \arguments{
-\item{vecmat}{NumericMatrix npix x ncov: covariate pixel values
-(column j = c(as.matrix.im(listcovariates[[j]]))).}
+\item{vecmat}{NumericMatrix npix x ncov of covariate pixel values.}
 
-\item{valmat}{NumericMatrix npoints(X) x ncov: covariate values at the
-points of X.}
+\item{valmat}{NumericMatrix npoints(X) x ncov of covariate values at the points of X.}
 
-\item{ptintree}{IntegerVector: 1-based indices into the rows of valmat
-(bootstrap sample or which(thinning mask)).}
+\item{ptintree}{IntegerVector: 1-based row indices into valmat (bootstrap sample or thinning mask).}
 
-\item{area_window}{Area of X$window.}
-
-\item{areapixel}{Pixel area of the covariate grid.}
-
-\item{minpts, minvol, threshold}{Stopping/split parameters.}
+\item{area_window, areapixel, minpts, minvol, threshold}{Split and stopping parameters.}
 
 \item{score_id}{Integer 1..6: "lcv","lcv2","ent","star","ise","isecv".}
 
-\item{rand_covar}{R function called with no arguments, returning the
-0/1 vector of used covariates (must use R's RNG).}
+\item{rand_covar}{R function called with no arguments, returning the 0/1 vector of used covariates.}
 }
 \value{
-A list with \code{early} (logical), \code{const} (intensity value if early),
-\code{nodes} (list of node lists, fields as in new_node) and \code{im} (numeric
-vector of length npix, the tree intensity image on the covariate grid).
+A list with \code{early}, \code{const}, \code{nodes} (node lists as in new_node) and \code{im} (length-npix tree intensity image).
 }
 \description{
-Grows one covariate-based intensity tree. All random draws stay in R:
-\code{rand_covar} is an R callback called once per processed node, in the same
-order as in the R implementation, so with the same RNG stream the result
-is identical to the R path.
+Grows one covariate-based intensity tree; all random draws stay in R
+(rand_covar callback per node), so with the same RNG stream the result is
+identical to the R path.
 }
 \keyword{internal}

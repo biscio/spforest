@@ -7,26 +7,17 @@ NULL
 
 #' C++ version of the tree growth of tesscovtree (forest path)
 #'
-#' Grows one covariate-based intensity tree. All random draws stay in R:
-#' `rand_covar` is an R callback called once per processed node, in the same
-#' order as in the R implementation, so with the same RNG stream the result
-#' is identical to the R path.
+#' Grows one covariate-based intensity tree; all random draws stay in R
+#' (rand_covar callback per node), so with the same RNG stream the result is
+#' identical to the R path.
 #'
-#' @param vecmat NumericMatrix npix x ncov: covariate pixel values
-#'   (column j = c(as.matrix.im(listcovariates\[\[j\]\]))).
-#' @param valmat NumericMatrix npoints(X) x ncov: covariate values at the
-#'   points of X.
-#' @param ptintree IntegerVector: 1-based indices into the rows of valmat
-#'   (bootstrap sample or which(thinning mask)).
-#' @param area_window Area of X$window.
-#' @param areapixel Pixel area of the covariate grid.
-#' @param minpts,minvol,threshold Stopping/split parameters.
+#' @param vecmat NumericMatrix npix x ncov of covariate pixel values.
+#' @param valmat NumericMatrix npoints(X) x ncov of covariate values at the points of X.
+#' @param ptintree IntegerVector: 1-based row indices into valmat (bootstrap sample or thinning mask).
+#' @param area_window,areapixel,minpts,minvol,threshold Split and stopping parameters.
 #' @param score_id Integer 1..6: "lcv","lcv2","ent","star","ise","isecv".
-#' @param rand_covar R function called with no arguments, returning the
-#'   0/1 vector of used covariates (must use R's RNG).
-#' @return A list with `early` (logical), `const` (intensity value if early),
-#'   `nodes` (list of node lists, fields as in new_node) and `im` (numeric
-#'   vector of length npix, the tree intensity image on the covariate grid).
+#' @param rand_covar R function called with no arguments, returning the 0/1 vector of used covariates.
+#' @return A list with `early`, `const`, `nodes` (node lists as in new_node) and `im` (length-npix tree intensity image).
 #' @keywords internal
 tesscovtree_cpp <- function(vecmat, valmat, ptintree, area_window, areapixel, minpts, minvol, score_id, threshold, rand_covar) {
     .Call('_spforest_tesscovtree_cpp', PACKAGE = 'spforest', vecmat, valmat, ptintree, area_window, areapixel, minpts, minvol, score_id, threshold, rand_covar)

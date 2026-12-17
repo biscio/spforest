@@ -55,18 +55,14 @@ future::plan("sequential")
 expect_identical(p1$imforest, p2$imforest)
 expect_length(p1$trees, 4)
 
-# Deep trees (small minpts/minvol): every node field except the sparse cell
-# indices (nodeCov/nodeValpts, NULL in the cpp path) is identical to the
-# R path, node by node
+# Deep trees (small minpts/minvol): the whole tree lists (all node fields,
+# nodeCov/nodeValpts included) are identical to the R path, node by node
 bd <- modifyList(bench, list(Ntree = 3, minpts = 20, minvol = 300))
 set.seed(7)
 d_r <- do.call(tesscovforest, bd)
 set.seed(7)
 d_c <- do.call(tesscovforest, modifyList(bd, list(cpp = TRUE)))
 expect_identical(d_c$imforest, d_r$imforest)
-node_fields <- setdiff(names(d_r$trees[[1]]$tree[[1]]), c("nodeCov", "nodeValpts"))
 for (t in seq_along(d_r$trees)) {
-  a <- lapply(d_r$trees[[t]]$tree, `[`, node_fields)
-  b <- lapply(d_c$trees[[t]]$tree, `[`, node_fields)
-  expect_identical(b, a)
+  expect_identical(d_c$trees[[t]]$tree, d_r$trees[[t]]$tree)
 }

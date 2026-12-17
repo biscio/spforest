@@ -252,10 +252,11 @@ static Rcpp::List make_node(int nodeID, int left, int right, int nX,
                             double areaX, int split_var, double split_val,
                             double status, double intensity_pred, bool already_split,
                             Rcpp::RObject whystop, double scrsplit, double scrdcr) {
+  // No nodeCov/nodeValpts entries: in the forest path tesscovtree() strips
+  // them (assigning NULL removes the list element), so the node lists carry
+  // only the 13 remaining fields.
   return Rcpp::List::create(
     Rcpp::Named("nodeID") = na_or_id(nodeID),
-    Rcpp::Named("nodeCov") = R_NilValue,
-    Rcpp::Named("nodeValpts") = R_NilValue,
     Rcpp::Named("left_daughter") = na_or_id(left),
     Rcpp::Named("right_daughter") = na_or_id(right),
     Rcpp::Named("nX") = nX,

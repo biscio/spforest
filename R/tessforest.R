@@ -266,9 +266,13 @@ tesscovforest <- function(X,
     names(listcovariates)
   )
 
-  # Precomputed inputs for the C++ tree growth (used when cpp = TRUE)
-  vecmat <- do.call(cbind, vecval)   # npix x ncov
-  valmat <- do.call(cbind, valpts_all) # npoints(X) x ncov
+  # Precomputed inputs for the C++ tree growth, only when cpp = TRUE: the
+  # two cbind copies double the covariate data in memory and are exported to
+  # the workers in parallel runs, so they must not exist on the R path.
+  if (cpp) {
+    vecmat <- do.call(cbind, vecval)   # npix x ncov
+    valmat <- do.call(cbind, valpts_all) # npoints(X) x ncov
+  }
   area_window <- spatstat.geom::area(X$window)
   score_id <- match(score, c("lcv", "lcv2", "ent", "star", "ise", "isecv"))
   if (is.na(score_id)) {

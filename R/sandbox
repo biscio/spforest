@@ -1,0 +1,25 @@
+bench <- list(
+  X = spatstat.data::bei,
+  listcovariates = spforest::beisoilres,
+  Ntree = 10,
+  minvol = 300,
+  minpts = 20,
+  mtry = 7,
+  p = 0,
+  score = "lcv",
+  parallel = FALSE,
+  cpp = FALSE
+)
+
+
+
+t_r <- microbenchmark(do.call(spforest, bench), times = 10)
+
+
+bench2 <- modifyList(bench, list(cpp=TRUE))
+
+t_c <- microbenchmark(do.call(spforest, bench2), times = 10)
+
+                                                
+t_r
+t_c

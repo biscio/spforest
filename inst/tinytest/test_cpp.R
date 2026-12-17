@@ -2,6 +2,12 @@
 # spforest(). All random draws stay in R (same order as the R path), so with
 # the same seed the C++ path must give results identical to the R path.
 
+# Skip cleanly when run against an installed spforest that predates the cpp
+# argument (e.g. the CRAN release) instead of failing with "unused argument"
+if (!"cpp" %in% names(formals(spforest::tesscovforest))) {
+  exit_file("installed spforest has no cpp argument")
+}
+
 bench <- list(
   X = spatstat.data::bei,
   listcovariates = beisoilres,

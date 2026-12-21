@@ -39,7 +39,7 @@ we will treat as covariates.
 #| fig-width: 9
 set.seed(10)
 simcov <- solapply(
-  spatstat.random:::rGRFexpo(
+  spatstat.random::rGRFexpo(
     W = square(1),
     mu = 0,
     var = 0.2,
@@ -80,11 +80,11 @@ We  estimate in this section the intensity of `X` using the three covariates `A`
 
 The computation of the random forest intensity estimator is handled by the `spforest` function. It applies to a point pattern of class `ppp` and the covariates are supplied as a list of images (of class `im`).
 
-For this notebook, the hyperparameters are set arbitrarely to 
+For this notebook, the hyperparameters are set arbitrarily to
 
 - `Ntree = 100`: 100 tree intensity estimators are averaged;
 - `mtry = 3`: at each split in a tree, the three covariates are used;
-- `minpts = 100`: we do not try to split a cell if there is less that 100 points in the cell.
+- `minpts = 100`: we do not try to split a cell if there is less than 100 points in the cell.
 
 (Note that these hyperparameters can be optimised by OOB cross-validation with the function `OOBoptim`.)
 
@@ -115,7 +115,7 @@ vipplot(RF)
 
 We estimate in this section the intensity of `X` without using any covariate, but only the spatial coordinates of the points. This is the default behavior of the `spforest` function when no covariates are specified. 
 
-The intensity estimator is then computed with `Ntree` independent and identically distributed Poisson Voronoï tessellations, each with intensity `gamma`. A sensible default value for `gamma` is computed automatically, based on the Freedman-Diaconis rule for selecting histogram bin widths.
+The intensity estimator is then computed with `Ntree` independent and identically distributed Poisson Voronoi tessellations, each with intensity `gamma`. A sensible default value for `gamma` is computed automatically, based on the Freedman-Diaconis rule for selecting histogram bin widths.
 
 ```{r}
 RFnocov <- spforest(X, Ntree = 100, parallel = FALSE)
@@ -144,7 +144,7 @@ view3d(theta = 20, phi = 0)
 ```
 
 We now estimate the intensity of points, using 
-`Ntree=100` independent Poisson Voronoï tessellations generated on the manifold. 
+`Ntree=100` independent Poisson Voronoi tessellations generated on the manifold. 
 
 ```{r}
 #| out-width: "70%"
@@ -153,7 +153,7 @@ plot(forestmesh)
 view3d(theta = 20, phi = 0)
 ```
 
-## Random forest intensity estimation with factor valued covariable.
+## Random forest intensity estimation with factor valued covariate
 
 The `spforest` function can also handle factor valued covariates. To that
 end, we assign to each region with a given factor value, the number of points in that region divided by the area of the region. Then we use this "new" continuous valued covariate in the `spforest` function in place of the original factor valued covariate.
@@ -205,7 +205,7 @@ Example1_RF <- spforest(
   Ntree = 200,
   minpts = 50,
   mtry = 3,
-  parallel = F
+  parallel = FALSE
 )
 ```
 

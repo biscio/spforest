@@ -40,8 +40,7 @@ library(spatstat.data)
 library(gstat)
 library(sp)
 
-bci.blocks20 <- read_xls("bci.block20.data.xls", sheet = 2) |>
-rename("Nmin" = "N(min)")
+bci.blocks20 <- rename(read_xls("bci.block20.data.xls", sheet = 2), "Nmin" = "N(min)")
 
 boxcox <- function(x, lambda = 1) {
 if (lambda == 0) {
@@ -139,7 +138,7 @@ effrange = c(
 )
 )
 
-tib <- purrr::pmap(.l = argu, .f = smoothbci)
+tib <- lapply(seq_len(nrow(argu)), function(i) do.call(smoothbci, as.list(argu\link{i, })))
 
 bcismooth <- append(bei.extra, tib)
 names(bcismooth) <- c("elev", "grad", argu$z)

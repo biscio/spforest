@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_manifold.R
 \name{dummypponmesh}
 \alias{dummypponmesh}
-\title{Tirage des points de l'échantillon sur un mesh}
+\title{Dummy point pattern on a mesh}
 \usage{
 dummypponmesh(mesh, n, weights = TRUE, dimweight = 1, thres = 15, p = 0.7)
 }
@@ -23,7 +23,7 @@ dummypponmesh(mesh, n, weights = TRUE, dimweight = 1, thres = 15, p = 0.7)
 A list with two elements: \code{mesh}, the input mesh, and \code{pp}.
 }
 \description{
-Tirage des points de l'échantillon sur un mesh
+Dummy point pattern on a mesh
 }
 \examples{
 res <- pptomesh(

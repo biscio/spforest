@@ -50,3 +50,13 @@ A colorbar added to the current RGL 3D plot
 \description{
 Create colorbar for 3D plot
 }
+\examples{
+\dontrun{
+# Requires a display and the rgl package: open a 3D window first
+library(rgl)
+open3d()
+plot3d(rnorm(100), rnorm(100), rnorm(100), col = "steelblue", size = 3)
+add_colorbar3d(center = c(0, 0, 0), length = 2, width = 0.1,
+  zlim = c(-2, 2), nticks = 5, title = "Value")
+}
+}

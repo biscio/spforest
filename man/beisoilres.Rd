@@ -32,18 +32,18 @@ beisoilres
 Soil covariates for the BCI plot resampled onto the common
 grid of \code{beisoil[["elev"]]}. Obtained with the following code,
 starting from the \code{beisoil} list documented in \code{?beisoil}:
-\subsection{Put them at the same resolution}{
 
+\if{html}{\out{<div class="sourceCode">}}\preformatted{## Put them at the same resolution
 beisoilres <- NULL
-beisoilres[\link{1}] <- beisoil[\link{1}]
-beisoilres[\link{2}] <- beisoil[\link{2}]
-for (i in 3:15) {
-W <- commonGrid(beisoil[\link{1}], beisoil[\link{i}])
-beisoilres[\link{i}] <- beisoil[\link{i}][W, drop = FALSE]
-rm(W)
-}
+beisoilres[[1]] <- beisoil[[1]]
+beisoilres[[2]] <- beisoil[[2]]
+for (i in 3:15) \{
+  W <- commonGrid(beisoil[[1]], beisoil[[i]])
+  beisoilres[[i]] <- beisoil[[i]][W, drop = FALSE]
+  rm(W)
+\}
 names(beisoilres) <- names(beisoil)
 save(beisoilres, file = "data/beisoilres.rda", compress = "xz")
-}
+}\if{html}{\out{</div>}}
 }
 \keyword{datasets}

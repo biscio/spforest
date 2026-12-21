@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_manifold.R
 \name{sample_points_manifold}
 \alias{sample_points_manifold}
-\title{Tirage des points de l'échantillon sur un mesh (intern)}
+\title{Sample points on a mesh (internal)}
 \usage{
 sample_points_manifold(
   tricenter,
@@ -30,7 +30,7 @@ sample_points_manifold(
 A matrix of sampled 3D points of size n x 3.
 }
 \description{
-Tirage des points de l'échantillon sur un mesh (intern)
+Sample points on a mesh (internal)
 }
 \examples{
 library(Rvcg)

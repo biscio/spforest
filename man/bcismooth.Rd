@@ -34,7 +34,7 @@ and smoothed by kriging. Obtained with the following code; one first
 needs to download the BCI soil data from
 \url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
 
-library(readxl)
+\if{html}{\out{<div class="sourceCode">}}\preformatted{library(readxl)
 library(dplyr)
 library(spatstat.data)
 library(gstat)
@@ -42,115 +42,113 @@ library(sp)
 
 bci.blocks20 <- rename(read_xls("bci.block20.data.xls", sheet = 2), "Nmin" = "N(min)")
 
-boxcox <- function(x, lambda = 1) {
-if (lambda == 0) {
-return(log(x))
-} else {
-return((x^lambda - 1) / lambda)
-}
-}
+boxcox <- function(x, lambda = 1) \{
+  if (lambda == 0) \{
+    return(log(x))
+  \} else \{
+    return((x^lambda - 1) / lambda)
+  \}
+\}
 
-boxcoxinv <- function(x, lambda = 1) {
-if (lambda == 0) {
-return(exp(x))
-} else {
-return((lambda * x + 1)^(1 / lambda))
-}
-}
+boxcoxinv <- function(x, lambda = 1) \{
+  if (lambda == 0) \{
+    return(exp(x))
+  \} else \{
+    return((lambda * x + 1)^(1 / lambda))
+  \}
+\}
 
 smoothbci <- function(z,
-lambda = 1,
-degreg = 2,
-model = "Exp",
-nugget = 0.9552,
-psill = 4.54,
-effrange = 179.1,
-block = c(20, 20)) {
-mod <- lm(boxcox(bci.blocks20[\link{z}]) ~ poly(x, y, degree = degreg),
-data = bci.blocks20
-)
-spatialres <- data.frame(
-x = bci.blocks20$x,
-y = bci.blocks20$y,
-z = residuals(mod)
-)
-g <- gstat(
-data = spatialres,
-formula = z ~ 1,
-locations = ~ x + y
-)
-coordinates(spatialres) <- ~ x + y
+                      lambda = 1,
+                      degreg = 2,
+                      model = "Exp",
+                      nugget = 0.9552,
+                      psill = 4.54,
+                      effrange = 179.1,
+                      block = c(20, 20)) \{
+  mod <- lm(boxcox(bci.blocks20[[z]]) ~ poly(x, y, degree = degreg),
+    data = bci.blocks20
+  )
+  spatialres <- data.frame(
+    x = bci.blocks20$x,
+    y = bci.blocks20$y,
+    z = residuals(mod)
+  )
+  g <- gstat(
+    data = spatialres,
+    formula = z ~ 1,
+    locations = ~ x + y
+  )
+  coordinates(spatialres) <- ~ x + y
 
-res.fit <- fit.variogram(variogram(g),
-model = vgm(
-psill = psill,
-model = model,
-range = effrange,
-nugget = nugget
-)
-)
-\subsection{Create new grid}{
+  res.fit <- fit.variogram(variogram(g),
+    model = vgm(
+      psill = psill,
+      model = model,
+      range = effrange,
+      nugget = nugget
+    )
+  )
 
-newseqx <- seq(0, 1000, by = 5)
-newseqy <- seq(0, 500, by = 5)
-newgrid <- expand.grid(x = newseqx, y = newseqy)
-gridded(newgrid) <- ~ x + y
+  ## Create new grid
+  newseqx <- seq(0, 1000, by = 5)
+  newseqy <- seq(0, 500, by = 5)
+  newgrid <- expand.grid(x = newseqx, y = newseqy)
+  gridded(newgrid) <- ~ x + y
 
-res.kriged <- krige(
-formula = z ~ 1,
-spatialres,
-newgrid,
-model = res.fit,
-block = block
-)
+  res.kriged <- krige(
+    formula = z ~ 1,
+    spatialres,
+    newgrid,
+    model = res.fit,
+    block = block
+  )
 
-newval <- res.kriged[\link{"var1.pred"}] + predict(mod, as.data.frame(newgrid))
+  newval <- res.kriged[["var1.pred"]] + predict(mod, as.data.frame(newgrid))
 
-mat <- matrix(boxcoxinv(newval),
-nrow = length(newseqx),
-ncol = length(newseqy),
-byrow = FALSE
-)
+  mat <- matrix(boxcoxinv(newval),
+    nrow = length(newseqx),
+    ncol = length(newseqy),
+    byrow = FALSE
+  )
 
-return(as.im(t(mat), W = as.owin(bei.extra[\link{1}])))
-}
+  return(as.im(t(mat), W = as.owin(bei.extra[[1]])))
+\}
 
 argu <- data.frame(
-z = c(
-"Al", "B", "Ca", "Cu", "Fe", "K",
-"Mg", "Mn", "P", "Zn", "N", "Nmin", "pH"
-),
-lambda = c(1, 0.5, 0.5, 1, 0.5, 0, 0.5, 0.5, 0.5, 0.5, 0, 0.5, 1),
-degreg = c(rep(2, 11), 1, 2),
-model = c(rep("Exp", 10), "Sph", "Sph", "Exp"),
-nugget = c(
-10801.7, 0.04053, 21.29, 0.9552, 2.95,
-0.0875, 5.73, 2.846, 0.4556, 0.00662,
-0.0754, 6.23, 0.0172
-),
-psill = c(
-68415.3, 0.3649, 425.6, 4.54, 15.83,
-0.2193, 64.27, 133.5, 1.471, 2.135, 0.0986, 2.192, 0.1403
-),
-effrange = c(
-155.0, 100.0, 56.5, 179.1, 146.6,
-78.5, 85.2, 212.8, 204.5, 33.3, 239.5, 141.1, 220.7
-)
+  z = c(
+    "Al", "B", "Ca", "Cu", "Fe", "K",
+    "Mg", "Mn", "P", "Zn", "N", "Nmin", "pH"
+  ),
+  lambda = c(1, 0.5, 0.5, 1, 0.5, 0, 0.5, 0.5, 0.5, 0.5, 0, 0.5, 1),
+  degreg = c(rep(2, 11), 1, 2),
+  model = c(rep("Exp", 10), "Sph", "Sph", "Exp"),
+  nugget = c(
+    10801.7, 0.04053, 21.29, 0.9552, 2.95,
+    0.0875, 5.73, 2.846, 0.4556, 0.00662,
+    0.0754, 6.23, 0.0172
+  ),
+  psill = c(
+    68415.3, 0.3649, 425.6, 4.54, 15.83,
+    0.2193, 64.27, 133.5, 1.471, 2.135, 0.0986, 2.192, 0.1403
+  ),
+  effrange = c(
+    155.0, 100.0, 56.5, 179.1, 146.6,
+    78.5, 85.2, 212.8, 204.5, 33.3, 239.5, 141.1, 220.7
+  )
 )
 
-tib <- lapply(seq_len(nrow(argu)), function(i) do.call(smoothbci, as.list(argu\link{i, })))
+tib <- lapply(seq_len(nrow(argu)), function(i) do.call(smoothbci, as.list(argu[i, ])))
 
 bcismooth <- append(bei.extra, tib)
 names(bcismooth) <- c("elev", "grad", argu$z)
-}
 
-\subsection{Round to 6 significant digits before saving to reduce the file size}{
-
-bcismooth <- lapply(bcismooth, function(im) {
-im$v <- signif(im$v, 6)
-im
-})
+## Round to 6 significant digits before saving to reduce the file size
+bcismooth <- lapply(bcismooth, function(im) \{
+  im$v <- signif(im$v, 6)
+  im
+\})
 save(bcismooth, file = "data/bcismooth.rda", compress = "xz", compression_level = 9)
-}
+}\if{html}{\out{</div>}}
 }
 \keyword{datasets}

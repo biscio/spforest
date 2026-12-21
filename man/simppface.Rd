@@ -16,18 +16,17 @@ simppface
 A simulated inhomogeneous point pattern on the \code{humface}
 mesh from the 'Rvcg' package. Obtained with the following code:
 
-library(Rvcg)
+\if{html}{\out{<div class="sourceCode">}}\preformatted{library(Rvcg)
 library(rgl)
 library(spforest)
 data("humface")
 
 features <- features_mesh(humface)
 tricenter <- features$tricenter
-nearest <- RANN::nn2(tricenter, rbind(humface$vb\link[=1:3]{, 7440}), k = 2000)
-\subsection{subset the mesh to the 2000 triangles nearest to vertex 7440}{
-
+nearest <- RANN::nn2(tricenter, rbind(humface$vb[, 7440][1:3]), k = 2000)
+## subset the mesh to the 2000 triangles nearest to vertex 7440
 meshspot <- humface
-meshspot$it <- meshspot$it\link{, nearest$nn.idx}
+meshspot$it <- meshspot$it[, nearest$nn.idx]
 
 set.seed(28)
 X <- dummypponmesh(mesh = meshspot, n = 300, weights = FALSE)
@@ -35,17 +34,17 @@ Y <- dummypponmesh(mesh = humface, n = 850, weights = FALSE)
 Z <- Y
 Z$pp <- rbind(X$pp, Y$pp)
 
-g <- function(pts) {
-(0.2 * pts\link{1} - 0.9 * pts\link{2} + pts\link{3} + 70) < 0
-}
+g <- function(pts) \{
+  (0.2 * pts[1] - 0.9 * pts[2] + pts[3] + 70) < 0
+\}
 
-idside <- sapply(seq_len(nrow(Z$pp)), FUN = function(i) {
-g(Z$pp\link{i, })
-})
+idside <- sapply(seq_len(nrow(Z$pp)), FUN = function(i) \{
+  g(Z$pp[i, ])
+\})
 
-simppface <- list(mesh = Z$mesh, pp = Z$pp\link{!idside, })
+simppface <- list(mesh = Z$mesh, pp = Z$pp[!idside, ])
 
 save(simppface, file = "data/simppface.rda", compress = "xz")
-}
+}\if{html}{\out{</div>}}
 }
 \keyword{datasets}

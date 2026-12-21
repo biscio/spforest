@@ -91,7 +91,7 @@ sample_faces_barycentric <- function(vertices, faces, n, prob = NULL) {
   }, numeric(3)))
 }
 
-#' Tirage des points de l'échantillon sur un mesh
+#' Dummy point pattern on a mesh
 #'
 #' @param mesh A 3D mesh object (of class "mesh3d")
 #' @param n Number of points to sample
@@ -137,7 +137,7 @@ dummypponmesh <- function(mesh,
   list(mesh = mesh, pp = sampled_points)
 }
 
-#' Tirage des points de l'échantillon sur un mesh (intern)
+#' Sample points on a mesh (internal)
 #'
 #' @param tricenter Center of each triangle of the mesh
 #' @param vertices Coordinates of each triange vertex in the mesh
@@ -508,6 +508,16 @@ plot_manifold_intensity <- function(forestmesh,
 #' @param cex Character expansion for text
 #'
 #' @returns A colorbar added to the current RGL 3D plot
+#'
+#' @examples
+#' \dontrun{
+#' # Requires a display and the rgl package: open a 3D window first
+#' library(rgl)
+#' open3d()
+#' plot3d(rnorm(100), rnorm(100), rnorm(100), col = "steelblue", size = 3)
+#' add_colorbar3d(center = c(0, 0, 0), length = 2, width = 0.1,
+#'   zlim = c(-2, 2), nticks = 5, title = "Value")
+#' }
 #' @export
 add_colorbar3d <- function(center,
                            length = 1, width = 0.05,

@@ -38,22 +38,19 @@ The soil concentrations come from the BCI soil maps
 (\url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}).
 Obtained with the following code:
 
-library(spatstat.data)
-\subsection{Al, B, ..., pH are the raw concentration grids downloaded from the}{
-}
-
-\subsection{BCI soil maps above (one 25 x 50 grid per element)}{
-
+\if{html}{\out{<div class="sourceCode">}}\preformatted{library(spatstat.data)
+## Al, B, ..., pH are the raw concentration grids downloaded from the
+## BCI soil maps above (one 25 x 50 grid per element)
 beisoil <- list(
-bei.extra$elev, bei.extra$grad,
-Al, B, Ca, Cu, Fe, K, Mg, Mn, P, Zn, N, Nmin, pH
+  bei.extra$elev, bei.extra$grad,
+  Al, B, Ca, Cu, Fe, K, Mg, Mn, P, Zn, N, Nmin, pH
 )
 names(beisoil) <- c(
-"elev", "grad", "Al", "B", "Ca",
-"Cu", "Fe", "K", "Mg", "Mn",
-"P", "Zn", "N", "Nmin", "pH"
+  "elev", "grad", "Al", "B", "Ca",
+  "Cu", "Fe", "K", "Mg", "Mn",
+  "P", "Zn", "N", "Nmin", "pH"
 )
 save(beisoil, file = "data/beisoil.rda", compress = "xz")
-}
+}\if{html}{\out{</div>}}
 }
 \keyword{datasets}

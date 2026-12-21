@@ -183,9 +183,19 @@ predicttree <- function(object, newdata, ...) {
   }, numeric(1))
 }
 
-# Function that to a nodeID find the parent ID. (Deprecated ??)
-# Require the vectors of left_daughter and right_daughter
-# from the tree
+#' Find the parent of a node in a binary tree
+#'
+#' Given node IDs and the left/right daughter ID vectors of the tree, returns
+#' the parent node ID (or \code{NULL} when it cannot be found unambiguously).
+#' Internal helper.
+#'
+#' @param ID Integer vector of node IDs to look up.
+#' @param idleft Integer vector of left-daughter IDs, one per node.
+#' @param idright Integer vector of right-daughter IDs, one per node.
+#'
+#' @returns Integer vector of parent IDs, same length as \code{ID}, with
+#'   \code{NULL} where no unique parent exists.
+#' @keywords internal
 findparent <- function(ID, idleft, idright) {
   sapply(ID, FUN = function(i) {
     if (i %% 2 == 0) {
@@ -242,10 +252,22 @@ imfcttoreal <- function(Z, X) {
 
 # Coerce \code{newdata} into a ppp object on the window of \code{object$X}.
 # \code{NULL} falls back to \code{object$X}; a length-2 vector is read as
-# \code{c(x, y)}; a two-column matrix gives several locations; a ppp is returned
-# as-is (an empty ppp yields \code{NULL}). Internal helper shared by
-# \code{\link{predict.spforest}}, \code{\link{predict.sptree}} and
-# \code{\link{predicttree}}.
+#' Convert new data to a \code{ppp} object
+#'
+#' Internal helper shared by \code{\link{predict.spforest}},
+#' \code{\link{predict.sptree}} and \code{\link{predicttree}}:
+#' \code{NULL} returns the training pattern, a \code{ppp} is returned as-is
+#' (an empty one becomes \code{NULL}), a length-2 vector \code{c(x, y)} or a
+#' two-column matrix gives point locations in the window of the training
+#' pattern.
+#'
+#' @param newdata \code{NULL}, a \code{ppp} object, a numeric vector of length
+#'   2, or a two-column numeric matrix of coordinates.
+#' @param object A fitted \code{spforest} or \code{sptree} object, used for
+#'   its training window.
+#'
+#' @returns A \code{ppp} object, or \code{NULL}.
+#' @keywords internal
 as_ppp_newdata <- function(newdata, object) {
   if (is.null(newdata)) {
     return(object$X)

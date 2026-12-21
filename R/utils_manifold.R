@@ -84,10 +84,20 @@ pptomesh <- function(X, elev, correction = 6) {
   return(list(mesh = mesh, pp = pointsech))
 }
 
-# Sample \code{n} faces (optionally with probabilities \code{prob}) and draw one
-# uniform point in each via random barycentric coordinates.
-# Returns an \code{n x 3} matrix of 3D points. Internal helper shared by
-# \code{\link{dummypponmesh}} and \code{\link{sample_points_manifold}}.
+#' Sample points inside mesh faces
+#'
+#' Samples \code{n} faces (with replacement, optionally with probabilities
+#' \code{prob}) and draws one uniform point in each via random barycentric
+#' coordinates. Internal helper shared by \code{\link{dummypponmesh}} and
+#' \code{\link{sample_points_manifold}}.
+#'
+#' @param vertices Numeric matrix of vertex coordinates, one row per vertex.
+#' @param faces Integer matrix with three columns: vertex indices of each face.
+#' @param n Number of points to sample.
+#' @param prob Optional numeric vector of sampling probabilities, one per face.
+#'
+#' @returns An \code{n x 3} numeric matrix of 3D points.
+#' @keywords internal
 sample_faces_barycentric <- function(vertices, faces, n, prob = NULL) {
   sampled_faces <- if (is.null(prob)) {
     sample(seq_len(nrow(faces)), size = n, replace = TRUE)

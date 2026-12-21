@@ -1,6 +1,15 @@
-# Indices (in seq_len(forest$X$n)) of the out-of-bag points for tree \code{i}.
-# Returns integer(0) when every point is in-bag. Internal helper shared by
-# \code{\link{OOBscr}}, \code{\link{OOBppmscr}} and \code{\link{importance}}.
+#' Out-of-bag point indices of one tree
+#'
+#' Internal helper shared by \code{\link{OOBscr}}, \code{\link{OOBppmscr}} and
+#' \code{\link{importance}}.
+#'
+#' @param forest A fitted \code{spforest} object.
+#' @param i Integer, index of the tree.
+#'
+#' @returns Integer vector of point indices (in \code{seq_len(forest$X$n)})
+#'   that are out-of-bag for tree \code{i}; \code{integer(0)} when every point
+#'   is in-bag.
+#' @keywords internal
 oob_points <- function(forest, i) {
   n <- forest$X$n
   if (forest$p == 0) {

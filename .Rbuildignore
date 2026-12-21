@@ -2,10 +2,11 @@
 ^\.Rproj\.user$
 ^doc$
 ^Meta$
-^sandbox\.R$
-^R/sandbox2\.R$
+^\.RData$
+^\.Rhistory$
+^src/.*\.(o|so|dll)$
 ^maps$
 ^LICENSE\.md$
-^rawdata/$
+^README\.qmd$
 ^README\.Rmd$
-^\.posit/assistant$
+^README_files$

@@ -11,7 +11,7 @@ pptomesh(X, elev, correction = 6)
 
 \item{elev}{An image (of class "im") representing the elevation}
 
-\item{correction}{A numeric value to scale the elevation data for visual representation.}
+\item{correction}{Vertical exaggeration factor applied to the elevation values.}
 }
 \value{
 A list with two elements: \code{mesh}, a 3D mesh object, and \code{pp},

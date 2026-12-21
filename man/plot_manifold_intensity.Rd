@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_manifold.R
 \name{plot_manifold_intensity}
 \alias{plot_manifold_intensity}
-\title{Plot manifold intensity (intern)}
+\title{Plot manifold intensity}
 \usage{
 plot_manifold_intensity(
   forestmesh,
@@ -22,7 +22,7 @@ plot_manifold_intensity(
 
 \item{points}{If TRUE, add the observed points on the plot}
 
-\item{size}{description}
+\item{size}{Size of the observed points drawn when \code{points = TRUE}}
 
 \item{colorbar}{If TRUE, add a colorbar to the plot}
 
@@ -32,17 +32,17 @@ plot_manifold_intensity(
 
 \item{zoom}{Zoom for visualisation}
 
-\item{pos}{Center position of the colorbar}
+\item{pos}{Center position of the colorbar (\code{NULL} for a default position)}
 
 \item{nticks}{Number of ticks on the colorbar}
 
 \item{lasttick}{If TRUE, add the last tick on the colorbar}
 }
 \value{
-A 3D plot, in a RGL window, of the manifold with intensity coloring
+A 3D plot, in an RGL window, of the manifold with intensity coloring
 }
 \description{
-Plot manifold intensity (intern)
+Plot manifold intensity
 }
 \examples{
 res <- pptomesh(

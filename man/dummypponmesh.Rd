@@ -13,7 +13,7 @@ dummypponmesh(mesh, n, weights = TRUE, dimweight = 1, thres = 15, p = 0.7)
 
 \item{weights}{Logical, whether to use weights for sampling}
 
-\item{dimweight}{Dimension on which the weight are applied to (1 for x, 2 for y, 3 for z)}
+\item{dimweight}{Dimension on which the weights are applied to (1 for x, 2 for y, 3 for z)}
 
 \item{thres}{threshold value for weighting}
 

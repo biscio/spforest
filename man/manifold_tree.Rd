@@ -13,7 +13,7 @@ manifold_tree(intensity, tricenter, triarea, vertices, faces, pointsech)
 
 \item{triarea}{Areas of each triangle of the mesh}
 
-\item{vertices}{Coordinates of each triange vertex in the mesh}
+\item{vertices}{Coordinates of each triangle vertex in the mesh}
 
 \item{faces}{Indices of each triangle vertex in the mesh}
 

@@ -1,6 +1,20 @@
-# Build an spforestmesh object from a triangle-density vector, a mesh and
-# the projected points. Internal constructor shared by Math.spforestmesh
-# and Ops.spforestmesh.
+#' Internal constructor for \code{spforestmesh} objects
+#'
+#' Builds an object of class \code{"spforestmesh"} from a triangle-density
+#' vector, a 3D mesh and the projected points. Shared by
+#' \code{\link{Math.spforestmesh}} and \code{\link{Ops.spforestmesh}}.
+#'
+#' @param tridensity Numeric vector with one entry per triangle of
+#'   \code{mesh}, giving the estimated intensity of each triangle.
+#' @param mesh A 3D mesh object of class \code{"mesh3d"}, as built by
+#'   \code{\link{pptomesh}}.
+#' @param pp Numeric matrix with three columns: the 3D coordinates of the
+#'   observed points projected onto \code{mesh} (the \code{pp} component
+#'   returned by \code{\link{pptomesh}}).
+#'
+#' @returns An object of class \code{"spforestmesh"}: a list with components
+#'   \code{tridensity}, \code{mesh} and \code{pp}.
+#' @keywords internal
 new_spforestmesh <- function(tridensity, mesh, pp) {
   structure(
     list(tridensity = tridensity, mesh = mesh, pp = pp),
@@ -24,7 +38,16 @@ new_spforestmesh <- function(tridensity, mesh, pp) {
 #'   elev = spatstat.data::bei.extra$elev
 #' )
 pptomesh <- function(X, elev, correction = 6) {
-  # TODO: Check that window of elev same as X. If note, what to do ?
+  if (!requireNamespace("fields", quietly = TRUE)) {
+    stop("The package fields must be installed to project points onto the mesh.")
+  }
+  if (!spatstat.geom::is.subset.owin(
+    spatstat.geom::as.owin(X),
+    spatstat.geom::as.owin(elev)
+  )) {
+    warning("The window of 'X' is not contained in the window of 'elev'; ",
+      "projected points may be NA.")
+  }
   z <- correction * spatstat.geom::as.matrix.im(elev)
   nx <- ncol(z)
   ny <- nrow(z)
@@ -96,7 +119,7 @@ sample_faces_barycentric <- function(vertices, faces, n, prob = NULL) {
 #' @param mesh A 3D mesh object (of class "mesh3d")
 #' @param n Number of points to sample
 #' @param weights Logical, whether to use weights for sampling
-#' @param dimweight Dimension on which the weight are applied to (1 for x, 2 for y, 3 for z)
+#' @param dimweight Dimension on which the weights are applied to (1 for x, 2 for y, 3 for z)
 #' @param thres threshold value for weighting
 #' @param p weight parameter
 #'
@@ -137,14 +160,14 @@ dummypponmesh <- function(mesh,
   list(mesh = mesh, pp = sampled_points)
 }
 
-#' Sample points on a mesh (internal)
+#' Sample points on a mesh
 #'
 #' @param tricenter Center of each triangle of the mesh
-#' @param vertices Coordinates of each triange vertex in the mesh
+#' @param vertices Coordinates of each triangle vertex in the mesh
 #' @param faces Indices of each triangle vertex in the mesh
 #' @param n Number of points to sample
 #' @param weights Logical, whether to use weights for sampling
-#' @param dimweight Dimension on which the weight are applied to (1 for x, 2 for y, 3 for z)
+#' @param dimweight Dimension on which the weights are applied to (1 for x, 2 for y, 3 for z)
 #'
 #' @returns A matrix of sampled 3D points of size n x 3.
 #' @export
@@ -176,8 +199,8 @@ sample_points_manifold <- function(tricenter,
     x_weights <- tricenter[, dimweight]
     x_weights <- x_weights - min(x_weights)
     x_weights <- x_weights^2
-    x_weights <- x_weights / max(x_weights)
-    prob <- x_weights
+    mx <- max(x_weights)
+    prob <- if (mx > 0) x_weights / mx else NULL
   }
 
   sample_faces_barycentric(vertices, faces, n, prob)
@@ -198,16 +221,16 @@ sample_points_manifold <- function(tricenter,
 #'
 #' features <- features_mesh(humface)
 features_mesh <- function(mesh) {
-  # 1. Extraire les sommets du maillage
+  # 1. Extract the vertices of the mesh
   vertices <- t(mesh$vb[1:3, ]) # N x 3
   faces <- t(mesh$it) # M x 3
 
-  # 2. Calcul du centre de chaque triangle
+  # 2. Compute the centre of each triangle
   triangle_centers <- t(apply(faces, 1, function(f) {
     colMeans(vertices[f, ])
   }))
 
-  # Aires de chaque triangle
+  # Area of each triangle
   triangle_areas <- Rvcg::vcgArea(mesh, perface = TRUE)[[2]]
   return(list(
     tricenter = triangle_centers,
@@ -222,7 +245,7 @@ features_mesh <- function(mesh) {
 #' @param intensity Number of dummy points to sample
 #' @param tricenter Centres of each triangle of the mesh
 #' @param triarea Areas of each triangle of the mesh
-#' @param vertices Coordinates of each triange vertex in the mesh
+#' @param vertices Coordinates of each triangle vertex in the mesh
 #' @param faces Indices of each triangle vertex in the mesh
 #' @param pointsech Coordinates of each point of the observed point pattern on the mesh
 #'
@@ -254,43 +277,45 @@ manifold_tree <- function(intensity,
     stop("The package RANN must be installed.")
   }
 
-  # Echantillonage des dummy points
+  # Sample the dummy points
   points3D <- sample_points_manifold(
     tricenter,
     vertices,
     faces,
     n = intensity
   )
-  # Trouver pour chaque triangle le point3D le plus proche
-  nearest <- RANN::nn2(points3D, tricenter, k = 1) # k = 1 => plus proche
+  # For each triangle, find the nearest dummy point
+  nearest <- RANN::nn2(points3D, tricenter, k = 1) # k = 1 gives the nearest one
 
-  # Indice du point3D le plus proche pour chaque triangle
+  # Index of the nearest dummy point for each triangle
   assigned_points <- nearest$nn.idx[, 1]
 
-  # Regrouper les triangles par point
-  # Liste : pour chaque point, les indices des triangles associés
+  # Group the triangles by dummy point
   ntriangles <- nrow(tricenter)
-  triangles_by_point <- split(1:ntriangles, assigned_points)
+  triangles_by_point <- split(seq_len(ntriangles), assigned_points)
 
-  # pour chaque dummy point, aire totale de sa partition
-  partition_areas <- sapply(
+  # Total area of the partition of each dummy point that owns triangles
+  point_ids <- as.integer(names(triangles_by_point))
+  partition_areas <- vapply(
     triangles_by_point,
-    function(idx) sum(triarea[idx])
+    function(idx) sum(triarea[idx]),
+    numeric(1)
   )
 
-  # Pour chaque dummy point, combien de points de ech sont les plus proches
+  # For each dummy point, how many observed points are nearest to it
   point_to_point <- RANN::nn2(points3D, pointsech, k = 1)$nn.idx[, 1]
   point_counts <- table(factor(point_to_point,
-    levels = 1:nrow(points3D)
+    levels = seq_len(nrow(points3D))
   ))
 
-  # Calculer la densité pour chaque partition
-  densities <- as.numeric(point_counts) / as.numeric(partition_areas)
+  # Density of each partition (observed points / partition area), aligned
+  # with the groups via their dummy-point ids
+  densities <- as.numeric(point_counts)[point_ids] / partition_areas
 
-  # Attribuer la densité à chaque triangle
+  # Assign the density of the partition to each of its triangles
   triangle_density <- numeric(ntriangles)
-  for (i in seq_along(triangles_by_point)) {
-    triangle_density[triangles_by_point[[i]]] <- densities[i]
+  for (j in seq_along(triangles_by_point)) {
+    triangle_density[triangles_by_point[[j]]] <- densities[j]
   }
 
   return(triangle_density)
@@ -394,20 +419,20 @@ manifold_forest <- function(Ntrees,
 }
 
 
-#' Plot manifold intensity (intern)
+#' Plot manifold intensity
 #'
 #' @param forestmesh A spforestmesh object
 #' @param points If TRUE, add the observed points on the plot
-#' @param size description
+#' @param size Size of the observed points drawn when \code{points = TRUE}
 #' @param colorbar If TRUE, add a colorbar to the plot
 #' @param theta Angle for visualisation
 #' @param phi Angle for visualisation
 #' @param zoom Zoom for visualisation
-#' @param pos Center position of the colorbar
+#' @param pos Center position of the colorbar (\code{NULL} for a default position)
 #' @param nticks Number of ticks on the colorbar
 #' @param lasttick If TRUE, add the last tick on the colorbar
 #'
-#' @returns A 3D plot, in a RGL window, of the manifold with intensity coloring
+#' @returns A 3D plot, in an RGL window, of the manifold with intensity coloring
 #' @export
 #'
 #' @examples
@@ -436,20 +461,24 @@ plot_manifold_intensity <- function(forestmesh,
   triangle_density <- forestmesh$tridensity
   mesh <- forestmesh$mesh
 
-  # Normaliser les densités entre 0 et 1
-  normalized_density <- (triangle_density - min(triangle_density)) /
-    (max(triangle_density) - min(triangle_density))
+  # Normalise the densities between 0 and 1 (guard against constant input)
+  drange <- diff(range(triangle_density))
+  normalized_density <- if (drange == 0) {
+    rep(0.5, length(triangle_density))
+  } else {
+    (triangle_density - min(triangle_density)) / drange
+  }
 
-  # Obtenir la fonction de couleurs spatstat
-  colfun <- spatstat.options("image.colfun") # c'est une fonction
-  # Générer une palette avec, disons, 100 couleurs
-  spatstat_palette <- colfun(100) # renvoie un vecteur de couleurs
-  # Créer la fonction de dégradé pour interpolation continue
+  # Get the spatstat colour function
+  colfun <- spatstat.options("image.colfun")
+  # Generate a palette with, say, 100 colours
+  spatstat_palette <- colfun(100)
+  # Build the colour ramp for continuous interpolation
   col_fun <- colorRamp(spatstat_palette)
-  # Appliquer aux densités normalisées
+  # Apply it to the normalised densities
   rgb_colors <- col_fun(normalized_density) / 255
 
-  # Créer un mesh avec couleurs par face
+  # Create a mesh with one colour per face
   colored_mesh <- rgl::tmesh3d(
     vertices = mesh$vb,
     indices = mesh$it,
@@ -458,8 +487,8 @@ plot_manifold_intensity <- function(forestmesh,
     meshColor = "faces"
   )
 
-  # Affichage
-  rgl::open3d(windowRect = c(100, 100, 900, 700)) # position + taille
+  # Display
+  rgl::open3d(windowRect = c(100, 100, 900, 700)) # window position and size
   rgl::shade3d(colored_mesh)
 
   if (colorbar) {
@@ -467,7 +496,7 @@ plot_manifold_intensity <- function(forestmesh,
       stop("theta and phi must be provided")
     }
     rgl::view3d(theta = theta, phi = phi, zoom = zoom)
-    # Centre de la colorbar (ajustable)
+    # Colour bar centre (adjustable)
     vb <- t(colored_mesh$vb[1:3, ])
     if (is.null(pos)) {
       center <- c(max(vb[, 1]) * 1.1, min(vb[, 2]) +
@@ -487,7 +516,7 @@ plot_manifold_intensity <- function(forestmesh,
   }
 
   if (points) {
-    rgl::points3d(forestmesh$pp, col = "black", size = size, add = T)
+    rgl::points3d(forestmesh$pp, col = "black", size = size, add = TRUE)
   }
 }
 
@@ -526,7 +555,7 @@ add_colorbar3d <- function(center,
                            colfun = colorRampPalette(c("blue", "red")),
                            nticks, lasttick = TRUE,
                            title = NULL, cex = 1) {
-  # Produit vectoriel 3D
+  # 3D cross product
   cross <- function(a, b) {
     c(
       a[2] * b[3] - a[3] * b[2],
@@ -535,7 +564,7 @@ add_colorbar3d <- function(center,
     )
   }
 
-  # Vecteurs caméra (dans l’espace)
+  # Camera vectors (in space)
   theta <- theta * pi / 180
   phi <- phi * pi / 180
 
@@ -546,11 +575,11 @@ add_colorbar3d <- function(center,
   up <- cross(look, right)
   up <- up / sqrt(sum(up^2))
 
-  # Couleurs
+  # Colours
   colorscale <- colfun(ncolors)
   z_rel <- seq(-0.5, 0.5, length.out = ncolors + 1)
 
-  # Dessiner les rectangles colorés
+  # Draw the coloured rectangles
   for (i in 1:ncolors) {
     p1 <- center + z_rel[i] * length * up - (width / 2) * right
     p2 <- center + z_rel[i] * length * up + (width / 2) * right
@@ -576,7 +605,7 @@ add_colorbar3d <- function(center,
     )
   }
 
-  # Titre
+  # Title
   if (!is.null(title)) {
     title_pos <- center + (length / 2 + 0.1 * length) * up
     rgl::text3d(title_pos[1], title_pos[2], title_pos[3],

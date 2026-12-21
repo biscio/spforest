@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_manifold.R
 \name{sample_points_manifold}
 \alias{sample_points_manifold}
-\title{Sample points on a mesh (internal)}
+\title{Sample points on a mesh}
 \usage{
 sample_points_manifold(
   tricenter,
@@ -16,7 +16,7 @@ sample_points_manifold(
 \arguments{
 \item{tricenter}{Center of each triangle of the mesh}
 
-\item{vertices}{Coordinates of each triange vertex in the mesh}
+\item{vertices}{Coordinates of each triangle vertex in the mesh}
 
 \item{faces}{Indices of each triangle vertex in the mesh}
 
@@ -24,13 +24,13 @@ sample_points_manifold(
 
 \item{weights}{Logical, whether to use weights for sampling}
 
-\item{dimweight}{Dimension on which the weight are applied to (1 for x, 2 for y, 3 for z)}
+\item{dimweight}{Dimension on which the weights are applied to (1 for x, 2 for y, 3 for z)}
 }
 \value{
 A matrix of sampled 3D points of size n x 3.
 }
 \description{
-Sample points on a mesh (internal)
+Sample points on a mesh
 }
 \examples{
 library(Rvcg)

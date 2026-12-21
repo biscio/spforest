@@ -126,5 +126,14 @@ tib <- purrr::pmap(.l = argu, .f = smoothbci)
 bcismooth <- append(bei.extra, tib)
 names(bcismooth) <- c("elev", "grad", argu$z)
 }
+
+\subsection{Round to 6 significant digits before saving to reduce the file size}{
+
+bcismooth <- lapply(bcismooth, function(im) {
+im$v <- signif(im$v, 6)
+im
+})
+save(bcismooth, file = "bcismooth.rda", compress = "xz", compression_level = 9)
+}
 }
 \keyword{datasets}

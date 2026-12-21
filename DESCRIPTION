@@ -20,7 +20,7 @@ LazyData: true
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends: 
-    R (>= 3.5),
+    R (>= 4.1.0),
     spatstat.geom (>= 3.3-2)
 Imports: 
     Rcpp,

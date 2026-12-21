@@ -123,6 +123,13 @@
 #' 
 #' bcismooth <- append(bei.extra, tib)
 #' names(bcismooth) <- c("elev", "grad", argu$z)
+#' 
+#' ## Round to 6 significant digits before saving to reduce the file size
+#' bcismooth <- lapply(bcismooth, function(im) {
+#'   im$v <- signif(im$v, 6)
+#'   im
+#' })
+#' save(bcismooth, file = "bcismooth.rda", compress = "xz", compression_level = 9)
 #' @format A list of 15 \code{im} with same resolutions, and given in the
 #' same order as in Jeff's paper
 #' \describe{

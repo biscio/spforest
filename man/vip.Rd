@@ -12,8 +12,8 @@ vip(forest, viptype = 4, treesdetails = FALSE)
 \item{viptype}{Always set to 4. Argument passed to
 \code{\link[spforest]{importance}}.}
 
-\item{treesdetails}{Boolean. If TRUE, returns a matrix where each column
-contains the importance of a variable for each trees. Otherwise, return
+\item{treesdetails}{Logical. If TRUE, returns a matrix where each column
+contains the importance of a variable for each tree. Otherwise, returns
 the mean importance of each variable over all trees.}
 }
 \value{

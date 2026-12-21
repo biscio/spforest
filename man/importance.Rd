@@ -10,9 +10,14 @@ importance(forest, id_cov, viptype = 4)
 \item{forest}{A spforest object}
 
 \item{id_cov}{The index in the list of covariates used in the argument
-\code{listcov} passed in \code{\link[spforest]{spforest}}.}
+\code{listcovariates} passed to \code{\link[spforest]{spforest}}.}
 
-\item{viptype}{An integer in \{1,2,3,4\} representing the type of vip used.}
+\item{viptype}{An integer in \{1,2,3,4\} selecting the importance measure:
+1 = OOB root mean squared error after shuffling the covariate,
+2 = same, normalised by the standard deviation of the differences,
+3 = sum of the split scores of the nodes splitting on the covariate,
+4 (default) = sum of the score decreases of the nodes splitting on the
+covariate.}
 }
 \value{
 A vector of the importance of the covariate \code{id_cov}

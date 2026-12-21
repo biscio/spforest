@@ -2,8 +2,12 @@
 #'
 #' @param forest A spforest object
 #' @param id_cov The index in the list of covariates used in the argument
-#' \code{listcov} passed in \code{\link[spforest]{spforest}}.
-#' @param viptype An integer in \{1,2,3,4\} representing the type of vip used.
+#' \code{listcovariates} passed to \code{\link[spforest]{spforest}}.
+#' @param viptype An integer in \{1,2,3,4\} selecting the importance measure:
+#'   1 = OOB root mean squared error after shuffling the covariate,
+#'   2 = same, normalised by the standard deviation of the differences,
+#'   3 = sum of the split scores of the nodes splitting on the covariate,
+#'   4 (default) = sum of the score decreases of the nodes splitting on the covariate.
 #'
 #' @return A vector of the importance of the covariate \code{id_cov}
 #' in the list of covariates of \code{forest}, for each tree.
@@ -121,8 +125,8 @@ importance <- function(forest, id_cov, viptype = 4) {
 #' @param forest A spforest object
 #' @param viptype Always set to 4. Argument passed to
 #' \code{\link[spforest]{importance}}.
-#' @param treesdetails Boolean. If TRUE, returns a matrix where each column
-#' contains the importance of a variable for each trees. Otherwise, return
+#' @param treesdetails Logical. If TRUE, returns a matrix where each column
+#' contains the importance of a variable for each tree. Otherwise, returns
 #' the mean importance of each variable over all trees.
 #'
 #' @return A vector of the importance of all the covariates of
@@ -157,6 +161,10 @@ vip <- function(forest, viptype = 4, treesdetails = FALSE) {
       )
     }
   )
+  # sapply drops the matrix structure when there is a single covariate
+  if (!is.matrix(vipvals)) {
+    vipvals <- matrix(vipvals, nrow = length(forest$trees))
+  }
 
   if (!is.null(names(forest$listcov))) {
     if (is.matrix(vipvals)) {
@@ -177,7 +185,8 @@ vip <- function(forest, viptype = 4, treesdetails = FALSE) {
 
 #' Vip barplot of forest
 #'
-#' @param x  A \code{\link{spforest.object}} with \code{listcov} not \code{NULL}.
+#' @param x A \code{\link{spforest.object}} with \code{listcov} not \code{NULL},
+#'   or a numeric vector/matrix of importance values to plot directly.
 #' @param sorted Logical. If TRUE, the variables are sorted by importance.
 #' @param viptype An integer in \{1,2,3,4\} passed to \code{\link[spforest]{importance}}.
 #' @param ... Arguments passed to \code{\link[graphics]{barplot}}.
@@ -242,6 +251,7 @@ vipplot <- function(x,
 #'
 #' @importFrom graphics boxplot
 #' @param x A \code{\link{spforest.object}} with \code{listcov} not \code{NULL}.
+#' @param viptype An integer in \{1,2,3,4\} passed to \code{\link[spforest]{importance}}.
 #' @param ... Arguments passed to \code{\link[graphics]{boxplot}}.
 #'
 #' @details
@@ -250,8 +260,8 @@ vipplot <- function(x,
 #' Then, a boxplot is drawn to visualize the distribution of the
 #' importance of each covariate.
 #'
-#' @return A list returned by the function \code{\link[graphics]{boxplot}}.
-#' @param viptype An integer in \{1,2,3,4\} passed to \code{\link[spforest]{importance}}.
+#' @return The result of \code{\link[graphics]{boxplot}}, i.e. a list with the
+#'   boxplot statistics.
 #' @export
 #'
 #' @examples

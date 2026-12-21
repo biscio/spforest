@@ -7,7 +7,8 @@
 vipplot(x, sorted = FALSE, viptype = 4, ...)
 }
 \arguments{
-\item{x}{A \code{\link{spforest.object}} with \code{listcov} not \code{NULL}.}
+\item{x}{A \code{\link{spforest.object}} with \code{listcov} not \code{NULL},
+or a numeric vector/matrix of importance values to plot directly.}
 
 \item{sorted}{Logical. If TRUE, the variables are sorted by importance.}
 

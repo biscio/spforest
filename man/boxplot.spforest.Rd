@@ -14,7 +14,8 @@
 \item{...}{Arguments passed to \code{\link[graphics]{boxplot}}.}
 }
 \value{
-A list returned by the function \code{\link[graphics]{boxplot}}.
+The result of \code{\link[graphics]{boxplot}}, i.e. a list with the
+boxplot statistics.
 }
 \description{
 Plot the boxplot of the importance of each covariate

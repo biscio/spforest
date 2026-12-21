@@ -4,12 +4,27 @@
 #'   companion to the \code{bei} point pattern of the 'spatstat.data' package.
 #'   The soil concentrations come from the BCI soil maps
 #'   (\url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}).
+#'   Obtained with the following code:
 #'
-#' @format An unnamed list of 15 \code{im} objects: \code{elev} and
-#'   \code{grad} on a 101 x 201 grid, followed by the 13 soil concentrations
-#'   on a 25 x 50 grid, in the order \code{Al}, \code{B}, \code{Ca},
-#'   \code{Cu}, \code{Fe}, \code{K}, \code{Mg}, \code{Mn}, \code{P},
-#'   \code{Zn}, \code{N}, \code{Nmin}, \code{pH}:
+#' library(spatstat.data)
+#' ## Al, B, ..., pH are the raw concentration grids downloaded from the
+#' ## BCI soil maps above (one 25 x 50 grid per element)
+#' beisoil <- list(
+#'   bei.extra$elev, bei.extra$grad,
+#'   Al, B, Ca, Cu, Fe, K, Mg, Mn, P, Zn, N, Nmin, pH
+#' )
+#' names(beisoil) <- c(
+#'   "elev", "grad", "Al", "B", "Ca",
+#'   "Cu", "Fe", "K", "Mg", "Mn",
+#'   "P", "Zn", "N", "Nmin", "pH"
+#' )
+#' save(beisoil, file = "data/beisoil.rda", compress = "xz")
+#'
+#' @format A list of 15 named \code{im} objects: \code{elev} and \code{grad}
+#'   on a 101 x 201 grid, and the 13 soil concentrations \code{Al}, \code{B},
+#'   \code{Ca}, \code{Cu}, \code{Fe}, \code{K}, \code{Mg}, \code{Mn},
+#'   \code{P}, \code{Zn}, \code{N}, \code{Nmin} and \code{pH} on a 25 x 50
+#'   grid:
 #' \describe{
 #'   \item{elev}{Elevation.}
 #'   \item{grad}{Slope gradient.}
@@ -177,14 +192,8 @@
 #' @title Soil data for bei at a common resolution
 #'
 #' @description Soil covariates for the BCI plot resampled onto the common
-#'   grid of \code{beisoil[[1]]} (elevation). Obtained with the following
-#'   code:
-#'
-#' library(spatstat.data)
-#' beisoil <- list(
-#'   bei.extra$elev, bei.extra$grad,
-#'   Al, B, Ca, Cu, Fe, K, Mg, Mn, P, Zn, N, Nmin, pH
-#' )
+#'   grid of \code{beisoil[["elev"]]}. Obtained with the following code,
+#'   starting from the \code{beisoil} list documented in \code{?beisoil}:
 #'
 #' ## Put them at the same resolution
 #' beisoilres <- NULL
@@ -195,15 +204,11 @@
 #'   beisoilres[[i]] <- beisoil[[i]][W, drop = FALSE]
 #'   rm(W)
 #' }
-#' names(beisoilres) <- c(
-#'   "elev", "grad", "Al", "B", "Ca",
-#'   "Cu", "Fe", "K", "Mg", "Mn",
-#'   "P", "Zn", "N", "Nmin", "pH"
-#' )
+#' names(beisoilres) <- names(beisoil)
 #' save(beisoilres, file = "data/beisoilres.rda", compress = "xz")
 #'
 #' @format A list of 15 named \code{im} objects on a common 5 m grid
-#'   (101 x 201 pixels):
+#'   (101 x 201 pixels), with the same names as \code{beisoil}:
 #' \describe{
 #'   \item{elev}{Elevation.}
 #'   \item{grad}{Slope gradient.}
@@ -236,7 +241,7 @@
 #' features <- features_mesh(humface)
 #' tricenter <- features$tricenter
 #' nearest <- RANN::nn2(tricenter, rbind(humface$vb[, 7440][1:3]), k = 2000)
-#' ## k = 1 gives the nearest triangle centre
+#' ## subset the mesh to the 2000 triangles nearest to vertex 7440
 #' meshspot <- humface
 #' meshspot$it <- meshspot$it[, nearest$nn.idx]
 #'
@@ -250,7 +255,7 @@
 #'   (0.2 * pts[1] - 0.9 * pts[2] + pts[3] + 70) < 0
 #' }
 #'
-#' idside <- sapply(1:dim(Z$pp)[1], FUN = function(i) {
+#' idside <- sapply(seq_len(nrow(Z$pp)), FUN = function(i) {
 #'   g(Z$pp[i, ])
 #' })
 #'

@@ -6,7 +6,7 @@
 \title{Soil data for bei at a common resolution}
 \format{
 A list of 15 named \code{im} objects on a common 5 m grid
-(101 x 201 pixels):
+(101 x 201 pixels), with the same names as \code{beisoil}:
 \describe{
 \item{elev}{Elevation.}
 \item{grad}{Slope gradient.}
@@ -30,14 +30,8 @@ beisoilres
 }
 \description{
 Soil covariates for the BCI plot resampled onto the common
-grid of \code{beisoil[[1]]} (elevation). Obtained with the following
-code:
-
-library(spatstat.data)
-beisoil <- list(
-bei.extra$elev, bei.extra$grad,
-Al, B, Ca, Cu, Fe, K, Mg, Mn, P, Zn, N, Nmin, pH
-)
+grid of \code{beisoil[["elev"]]}. Obtained with the following code,
+starting from the \code{beisoil} list documented in \code{?beisoil}:
 \subsection{Put them at the same resolution}{
 
 beisoilres <- NULL
@@ -48,11 +42,7 @@ W <- commonGrid(beisoil[\link{1}], beisoil[\link{i}])
 beisoilres[\link{i}] <- beisoil[\link{i}][W, drop = FALSE]
 rm(W)
 }
-names(beisoilres) <- c(
-"elev", "grad", "Al", "B", "Ca",
-"Cu", "Fe", "K", "Mg", "Mn",
-"P", "Zn", "N", "Nmin", "pH"
-)
+names(beisoilres) <- names(beisoil)
 save(beisoilres, file = "data/beisoilres.rda", compress = "xz")
 }
 }

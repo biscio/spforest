@@ -24,7 +24,7 @@ data("humface")
 features <- features_mesh(humface)
 tricenter <- features$tricenter
 nearest <- RANN::nn2(tricenter, rbind(humface$vb\link[=1:3]{, 7440}), k = 2000)
-\subsection{k = 1 gives the nearest triangle centre}{
+\subsection{subset the mesh to the 2000 triangles nearest to vertex 7440}{
 
 meshspot <- humface
 meshspot$it <- meshspot$it\link{, nearest$nn.idx}
@@ -39,7 +39,7 @@ g <- function(pts) {
 (0.2 * pts\link{1} - 0.9 * pts\link{2} + pts\link{3} + 70) < 0
 }
 
-idside <- sapply(1:dim(Z$pp)\link{1}, FUN = function(i) {
+idside <- sapply(seq_len(nrow(Z$pp)), FUN = function(i) {
 g(Z$pp\link{i, })
 })
 

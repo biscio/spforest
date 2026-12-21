@@ -5,11 +5,11 @@
 \alias{beisoil}
 \title{Raw soil data for bei}
 \format{
-An unnamed list of 15 \code{im} objects: \code{elev} and
-\code{grad} on a 101 x 201 grid, followed by the 13 soil concentrations
-on a 25 x 50 grid, in the order \code{Al}, \code{B}, \code{Ca},
-\code{Cu}, \code{Fe}, \code{K}, \code{Mg}, \code{Mn}, \code{P},
-\code{Zn}, \code{N}, \code{Nmin}, \code{pH}:
+A list of 15 named \code{im} objects: \code{elev} and \code{grad}
+on a 101 x 201 grid, and the 13 soil concentrations \code{Al}, \code{B},
+\code{Ca}, \code{Cu}, \code{Fe}, \code{K}, \code{Mg}, \code{Mn},
+\code{P}, \code{Zn}, \code{N}, \code{Nmin} and \code{pH} on a 25 x 50
+grid:
 \describe{
 \item{elev}{Elevation.}
 \item{grad}{Slope gradient.}
@@ -36,5 +36,24 @@ Raw soil covariates for the Barro Colorado Island (BCI) plot,
 companion to the \code{bei} point pattern of the 'spatstat.data' package.
 The soil concentrations come from the BCI soil maps
 (\url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}).
+Obtained with the following code:
+
+library(spatstat.data)
+\subsection{Al, B, ..., pH are the raw concentration grids downloaded from the}{
+}
+
+\subsection{BCI soil maps above (one 25 x 50 grid per element)}{
+
+beisoil <- list(
+bei.extra$elev, bei.extra$grad,
+Al, B, Ca, Cu, Fe, K, Mg, Mn, P, Zn, N, Nmin, pH
+)
+names(beisoil) <- c(
+"elev", "grad", "Al", "B", "Ca",
+"Cu", "Fe", "K", "Mg", "Mn",
+"P", "Zn", "N", "Nmin", "pH"
+)
+save(beisoil, file = "data/beisoil.rda", compress = "xz")
+}
 }
 \keyword{datasets}

@@ -4,7 +4,17 @@ Version: 0.0.0.947
 Authors@R: 
     person("Christophe", "Biscio", , "christophe@math.aau.dk", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-2218-6825"))
-Description: Implementation of the nonparametric intensity estimation of spatial point processes presented in Biscio and Lavancier (2025), 'Nonparametric intensity estimation of spatial point processes by random forests' arXiv:2511.09307. The method follows a random forest approach to estimate the intensity from Poisson-Voronoi tessellations, or from tessellations driven by spatial covariates, in the plane or on a 3D manifold given as a mesh surface. The package relies on and integrates with the 'spatstat' family of packages. It also provides covariate importance measures, out-of-bag error scores, splitting scores for cell partitioning, prediction and plotting methods, and parallel tree generation through the 'future' package.
+Description: Implementation of the nonparametric intensity estimation of
+    spatial point processes presented in Biscio and Lavancier (2025),
+    'Nonparametric intensity estimation of spatial point processes by random
+    forests' <arXiv:2511.09307>. The method follows a random forest approach
+    to estimate the intensity from Poisson-Voronoi tessellations, or from
+    tessellations driven by spatial covariates, in the plane or on a 3D
+    manifold given as a mesh surface. The package relies on and integrates
+    with the 'spatstat' family of packages. It also provides covariate
+    importance measures, out-of-bag error scores, splitting scores for cell
+    partitioning, prediction and plotting methods, and parallel tree
+    generation through the 'future' package.
 License: MIT + file LICENSE
 LazyData: true
 Encoding: UTF-8

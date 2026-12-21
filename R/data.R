@@ -1,28 +1,50 @@
 #' @title Raw soil data for bei
 #'
-#' @description Contains the raw soil data of bei
+#' @description Raw soil covariates for the Barro Colorado Island (BCI) plot,
+#'   companion to the \code{bei} point pattern of the 'spatstat.data' package.
+#'   The soil concentrations come from the BCI soil maps
+#'   (\url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}).
 #'
-#' @format A list of 15 \code{im} with different resolutions, and given in the
-#' same order as in Jeff's paper
+#' @format An unnamed list of 15 \code{im} objects: \code{elev} and
+#'   \code{grad} on a 101 x 201 grid, followed by the 13 soil concentrations
+#'   on a 25 x 50 grid, in the order \code{Al}, \code{B}, \code{Ca},
+#'   \code{Cu}, \code{Fe}, \code{K}, \code{Mg}, \code{Mn}, \code{P},
+#'   \code{Zn}, \code{N}, \code{Nmin}, \code{pH}:
 #' \describe{
-#'     \item{Al}{Al concentration ...}
+#'   \item{elev}{Elevation.}
+#'   \item{grad}{Slope gradient.}
+#'   \item{Al}{Aluminium concentration.}
+#'   \item{B}{Boron concentration.}
+#'   \item{Ca}{Calcium concentration.}
+#'   \item{Cu}{Copper concentration.}
+#'   \item{Fe}{Iron concentration.}
+#'   \item{K}{Potassium concentration.}
+#'   \item{Mg}{Magnesium concentration.}
+#'   \item{Mn}{Manganese concentration.}
+#'   \item{P}{Phosphorus concentration.}
+#'   \item{Zn}{Zinc concentration.}
+#'   \item{N}{Nitrogen concentration.}
+#'   \item{Nmin}{Mineral nitrogen concentration, N(min).}
+#'   \item{pH}{Soil pH.}
 #' }
-#'
-#'
 "beisoil"
 
-#' @title Smooth soil data for bei
+#' @title Smoothed soil data for bei
 #'
-#' @description Contains the soil data of bei put at the same resolution and smoothed 
-#' by kriging.
-#' It has been obtained with the following code. One need to download the bci 
-#' data on \url{http://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
+#' @description Soil covariates for the BCI plot, put at a common resolution
+#'   and smoothed by kriging. Obtained with the following code; one first
+#'   needs to download the BCI soil data from
+#'   \url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
+#'
+#' library(readxl)
+#' library(dplyr)
+#' library(spatstat.data)
 #' library(gstat)
 #' library(sp)
-#' 
-#' bci.blocks20 <- read_xls("bci.block20.data.xls", sheet = 2) |> 
-#' rename("Nmin" = "N(min)")
-#' 
+#'
+#' bci.blocks20 <- read_xls("bci.block20.data.xls", sheet = 2) |>
+#'   rename("Nmin" = "N(min)")
+#'
 #' boxcox <- function(x, lambda = 1) {
 #'   if (lambda == 0) {
 #'     return(log(x))
@@ -30,7 +52,7 @@
 #'     return((x^lambda - 1) / lambda)
 #'   }
 #' }
-#' 
+#'
 #' boxcoxinv <- function(x, lambda = 1) {
 #'   if (lambda == 0) {
 #'     return(exp(x))
@@ -38,7 +60,7 @@
 #'     return((lambda * x + 1)^(1 / lambda))
 #'   }
 #' }
-#' 
+#'
 #' smoothbci <- function(z,
 #'                       lambda = 1,
 #'                       degreg = 2,
@@ -47,7 +69,7 @@
 #'                       psill = 4.54,
 #'                       effrange = 179.1,
 #'                       block = c(20, 20)) {
-#'   mod <- lm(boxcox(bci.blocks20\[\[z\]\]) ~ poly(x, y, degree = degreg),
+#'   mod <- lm(boxcox(bci.blocks20[[z]]) ~ poly(x, y, degree = degreg),
 #'     data = bci.blocks20
 #'   )
 #'   spatialres <- data.frame(
@@ -61,7 +83,7 @@
 #'     locations = ~ x + y
 #'   )
 #'   coordinates(spatialres) <- ~ x + y
-#' 
+#'
 #'   res.fit <- fit.variogram(variogram(g),
 #'     model = vgm(
 #'       psill = psill,
@@ -70,13 +92,13 @@
 #'       nugget = nugget
 #'     )
 #'   )
-#' 
+#'
 #'   ## Create new grid
 #'   newseqx <- seq(0, 1000, by = 5)
 #'   newseqy <- seq(0, 500, by = 5)
 #'   newgrid <- expand.grid(x = newseqx, y = newseqy)
 #'   gridded(newgrid) <- ~ x + y
-#' 
+#'
 #'   res.kriged <- krige(
 #'     formula = z ~ 1,
 #'     spatialres,
@@ -84,18 +106,18 @@
 #'     model = res.fit,
 #'     block = block
 #'   )
-#' 
-#'   newval <- res.kriged\[\["var1.pred"\]\] + predict(mod, as.data.frame(newgrid))
-#' 
+#'
+#'   newval <- res.kriged[["var1.pred"]] + predict(mod, as.data.frame(newgrid))
+#'
 #'   mat <- matrix(boxcoxinv(newval),
 #'     nrow = length(newseqx),
 #'     ncol = length(newseqy),
-#'     byrow = F
+#'     byrow = FALSE
 #'   )
-#' 
-#'   return(as.im(t(mat), W = as.owin(bei.extra\[\[1\]\])))
+#'
+#'   return(as.im(t(mat), W = as.owin(bei.extra[[1]])))
 #' }
-#' 
+#'
 #' argu <- data.frame(
 #'   z = c(
 #'     "Al", "B", "Ca", "Cu", "Fe", "K",
@@ -118,109 +140,125 @@
 #'     78.5, 85.2, 212.8, 204.5, 33.3, 239.5, 141.1, 220.7
 #'   )
 #' )
-#' 
+#'
 #' tib <- purrr::pmap(.l = argu, .f = smoothbci)
-#' 
+#'
 #' bcismooth <- append(bei.extra, tib)
 #' names(bcismooth) <- c("elev", "grad", argu$z)
-#' 
+#'
 #' ## Round to 6 significant digits before saving to reduce the file size
 #' bcismooth <- lapply(bcismooth, function(im) {
 #'   im$v <- signif(im$v, 6)
 #'   im
 #' })
-#' save(bcismooth, file = "bcismooth.rda", compress = "xz", compression_level = 9)
-#' @format A list of 15 \code{im} with same resolutions, and given in the
-#' same order as in Jeff's paper
+#' save(bcismooth, file = "data/bcismooth.rda", compress = "xz", compression_level = 9)
+#'
+#' @format A list of 15 named \code{im} objects on a common 5 m grid
+#'   (101 x 201 pixels), with the same names and order as \code{beisoilres}:
 #' \describe{
-#'     \item{Al}{Al concentration ...}
+#'   \item{elev}{Elevation.}
+#'   \item{grad}{Slope gradient.}
+#'   \item{Al}{Aluminium concentration.}
+#'   \item{B}{Boron concentration.}
+#'   \item{Ca}{Calcium concentration.}
+#'   \item{Cu}{Copper concentration.}
+#'   \item{Fe}{Iron concentration.}
+#'   \item{K}{Potassium concentration.}
+#'   \item{Mg}{Magnesium concentration.}
+#'   \item{Mn}{Manganese concentration.}
+#'   \item{P}{Phosphorus concentration.}
+#'   \item{Zn}{Zinc concentration.}
+#'   \item{N}{Nitrogen concentration.}
+#'   \item{Nmin}{Mineral nitrogen concentration, N(min).}
+#'   \item{pH}{Soil pH.}
 #' }
-#'
-#'
 "bcismooth"
 
-
-#' @title soil data for bei
+#' @title Soil data for bei at a common resolution
 #'
-#' @description Contains the soil data of bei put at the same resolution
-#' It has been obtained with the following code
-# beisoil <- list(
-#   bei.extra$elev, bei.extra$grad,
-#   Al, B, Ca, Cu, Fe, K, Mg, Mn, P, Zn, N, Nmin, pH
-# )
-#
-# ## Put them in the same resolution ----
-# beisoilres <- NULL
-# beisoilres[[1]] <- beisoil[[1]]
-# beisoilres[[2]] <- beisoil[[2]]
-# for (i in 3:15) {
-#   W <- commonGrid(beisoil[[1]], beisoil[[i]])
-#   beisoilres[[i]] <- beisoil[[i]][W, drop = F]
-#   rm(W)
-# }
-# names(beisoilres) <- c(
-#   "elev", "grad", "Al", "B", "Ca",
-#   "Cu", "Fe", "K", "Mg", "Mn",
-#   "P", "Zn", "N", "Nmin", "pH"
-# )
-#
-# ## center and scale
-# beisoilnorm <- lapply(beisoilres, FUN = function(i) {
-#   (i - mean(i)) / sd(i)
-# })
-#
-# names(beisoilnorm) <- c(
-#   "elev", "grad", "Al", "B", "Ca",
-#   "Cu", "Fe", "K", "Mg", "Mn",
-#   "P", "Zn", "N", "Nmin", "pH"
-# )
+#' @description Soil covariates for the BCI plot resampled onto the common
+#'   grid of \code{beisoil[[1]]} (elevation). Obtained with the following
+#'   code:
 #'
-#' @format A list of 15 \code{im} with same resolutions, and given in the
-#' same order as in Jeff's paper
-#' \describe{
-#'     \item{Al}{Al concentration ...}
+#' library(spatstat.data)
+#' beisoil <- list(
+#'   bei.extra$elev, bei.extra$grad,
+#'   Al, B, Ca, Cu, Fe, K, Mg, Mn, P, Zn, N, Nmin, pH
+#' )
+#'
+#' ## Put them at the same resolution
+#' beisoilres <- NULL
+#' beisoilres[[1]] <- beisoil[[1]]
+#' beisoilres[[2]] <- beisoil[[2]]
+#' for (i in 3:15) {
+#'   W <- commonGrid(beisoil[[1]], beisoil[[i]])
+#'   beisoilres[[i]] <- beisoil[[i]][W, drop = FALSE]
+#'   rm(W)
 #' }
+#' names(beisoilres) <- c(
+#'   "elev", "grad", "Al", "B", "Ca",
+#'   "Cu", "Fe", "K", "Mg", "Mn",
+#'   "P", "Zn", "N", "Nmin", "pH"
+#' )
+#' save(beisoilres, file = "data/beisoilres.rda", compress = "xz")
 #'
-#'
+#' @format A list of 15 named \code{im} objects on a common 5 m grid
+#'   (101 x 201 pixels):
+#' \describe{
+#'   \item{elev}{Elevation.}
+#'   \item{grad}{Slope gradient.}
+#'   \item{Al}{Aluminium concentration.}
+#'   \item{B}{Boron concentration.}
+#'   \item{Ca}{Calcium concentration.}
+#'   \item{Cu}{Copper concentration.}
+#'   \item{Fe}{Iron concentration.}
+#'   \item{K}{Potassium concentration.}
+#'   \item{Mg}{Magnesium concentration.}
+#'   \item{Mn}{Manganese concentration.}
+#'   \item{P}{Phosphorus concentration.}
+#'   \item{Zn}{Zinc concentration.}
+#'   \item{N}{Nitrogen concentration.}
+#'   \item{Nmin}{Mineral nitrogen concentration, N(min).}
+#'   \item{pH}{Soil pH.}
+#' }
 "beisoilres"
-
-
 
 #' @title Simulated point pattern on a 3D mesh
 #'
-#' @description Contains a simulated inhomogeneous point pattern simulated on 
-#' the mesh humface from the R package Rvcg.
-#'library(Rvcg)
-#'library(rgl)
-#'library(spforest)
-#'data("humface")
+#' @description A simulated inhomogeneous point pattern on the \code{humface}
+#'   mesh from the 'Rvcg' package. Obtained with the following code:
 #'
-#'features <- features_mesh(humface)
-#'tricenter <- features$tricenter
-#'nearest <- RANN::nn2(tricenter, rbind(humface$vb\[, 7440\]\[1:3\]), k = 2000) # k = 1 => plus proche
-#'meshspot <- humface
-#'meshspot$it <- meshspot$it\[, nearest$nn.idx\]
+#' library(Rvcg)
+#' library(rgl)
+#' library(spforest)
+#' data("humface")
 #'
-#'set.seed(28)
-#'X <- dummypponmesh(mesh = meshspot, n = 300, weights = FALSE)
-#'Y <- dummypponmesh(mesh = humface, n = 850, weights = FALSE)
-#'Z <- Y
-#'Z$pp <- rbind(X$pp, Y$pp)
+#' features <- features_mesh(humface)
+#' tricenter <- features$tricenter
+#' nearest <- RANN::nn2(tricenter, rbind(humface$vb[, 7440][1:3]), k = 2000)
+#' ## k = 1 gives the nearest triangle centre
+#' meshspot <- humface
+#' meshspot$it <- meshspot$it[, nearest$nn.idx]
 #'
-#'g <- function(pts) {
-#'  (0.2 * pts\[1\] - 0.9 * pts\[2\] + pts\[3\] + 70) < 0
-#'}
+#' set.seed(28)
+#' X <- dummypponmesh(mesh = meshspot, n = 300, weights = FALSE)
+#' Y <- dummypponmesh(mesh = humface, n = 850, weights = FALSE)
+#' Z <- Y
+#' Z$pp <- rbind(X$pp, Y$pp)
 #'
-#'idside <- sapply(1:dim(Z$pp)\[1\], FUN = function(i) {
-#'  g(Z$pp\[i, \])
-#'})
+#' g <- function(pts) {
+#'   (0.2 * pts[1] - 0.9 * pts[2] + pts[3] + 70) < 0
+#' }
 #'
-#'simppface <- list(mesh = Z$mesh, pp = Z$pp\[!idside,\])
+#' idside <- sapply(1:dim(Z$pp)[1], FUN = function(i) {
+#'   g(Z$pp[i, ])
+#' })
 #'
-#'save(simppface, file = "simppface.rda", compress = "xz")
-#' @format A list of two elements: "mesh" and "pp". 
-#' 
+#' simppface <- list(mesh = Z$mesh, pp = Z$pp[!idside, ])
 #'
+#' save(simppface, file = "data/simppface.rda", compress = "xz")
 #'
+#' @format A list with two components: \code{mesh}, the 3D mesh (an 'Rvcg'
+#'   \code{mesh3d} object), and \code{pp}, a numeric matrix with one row per
+#'   point and three columns of coordinates.
 "simppface"
-

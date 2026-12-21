@@ -3,19 +3,57 @@
 \docType{data}
 \name{beisoilres}
 \alias{beisoilres}
-\title{soil data for bei}
+\title{Soil data for bei at a common resolution}
 \format{
-A list of 15 \code{im} with same resolutions, and given in the
-same order as in Jeff's paper
+A list of 15 named \code{im} objects on a common 5 m grid
+(101 x 201 pixels):
 \describe{
-\item{Al}{Al concentration ...}
+\item{elev}{Elevation.}
+\item{grad}{Slope gradient.}
+\item{Al}{Aluminium concentration.}
+\item{B}{Boron concentration.}
+\item{Ca}{Calcium concentration.}
+\item{Cu}{Copper concentration.}
+\item{Fe}{Iron concentration.}
+\item{K}{Potassium concentration.}
+\item{Mg}{Magnesium concentration.}
+\item{Mn}{Manganese concentration.}
+\item{P}{Phosphorus concentration.}
+\item{Zn}{Zinc concentration.}
+\item{N}{Nitrogen concentration.}
+\item{Nmin}{Mineral nitrogen concentration, N(min).}
+\item{pH}{Soil pH.}
 }
 }
 \usage{
 beisoilres
 }
 \description{
-Contains the soil data of bei put at the same resolution
-It has been obtained with the following code
+Soil covariates for the BCI plot resampled onto the common
+grid of \code{beisoil[[1]]} (elevation). Obtained with the following
+code:
+
+library(spatstat.data)
+beisoil <- list(
+bei.extra$elev, bei.extra$grad,
+Al, B, Ca, Cu, Fe, K, Mg, Mn, P, Zn, N, Nmin, pH
+)
+\subsection{Put them at the same resolution}{
+
+beisoilres <- NULL
+beisoilres[\link{1}] <- beisoil[\link{1}]
+beisoilres[\link{2}] <- beisoil[\link{2}]
+for (i in 3:15) {
+W <- commonGrid(beisoil[\link{1}], beisoil[\link{i}])
+beisoilres[\link{i}] <- beisoil[\link{i}][W, drop = FALSE]
+rm(W)
+}
+names(beisoilres) <- c(
+"elev", "grad", "Al", "B", "Ca",
+"Cu", "Fe", "K", "Mg", "Mn",
+"P", "Zn", "N", "Nmin", "pH"
+)
+save(beisoilres, file = "data/beisoilres.rda", compress = "xz")
+}
 }
 \keyword{datasets}

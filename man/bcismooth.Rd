@@ -3,22 +3,40 @@
 \docType{data}
 \name{bcismooth}
 \alias{bcismooth}
-\title{Smooth soil data for bei}
+\title{Smoothed soil data for bei}
 \format{
-A list of 15 \code{im} with same resolutions, and given in the
-same order as in Jeff's paper
+A list of 15 named \code{im} objects on a common 5 m grid
+(101 x 201 pixels), with the same names and order as \code{beisoilres}:
 \describe{
-\item{Al}{Al concentration ...}
+\item{elev}{Elevation.}
+\item{grad}{Slope gradient.}
+\item{Al}{Aluminium concentration.}
+\item{B}{Boron concentration.}
+\item{Ca}{Calcium concentration.}
+\item{Cu}{Copper concentration.}
+\item{Fe}{Iron concentration.}
+\item{K}{Potassium concentration.}
+\item{Mg}{Magnesium concentration.}
+\item{Mn}{Manganese concentration.}
+\item{P}{Phosphorus concentration.}
+\item{Zn}{Zinc concentration.}
+\item{N}{Nitrogen concentration.}
+\item{Nmin}{Mineral nitrogen concentration, N(min).}
+\item{pH}{Soil pH.}
 }
 }
 \usage{
 bcismooth
 }
 \description{
-Contains the soil data of bei put at the same resolution and smoothed
-by kriging.
-It has been obtained with the following code. One need to download the bci
-data on \url{http://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
+Soil covariates for the BCI plot, put at a common resolution
+and smoothed by kriging. Obtained with the following code; one first
+needs to download the BCI soil data from
+\url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
+
+library(readxl)
+library(dplyr)
+library(spatstat.data)
 library(gstat)
 library(sp)
 
@@ -49,7 +67,7 @@ nugget = 0.9552,
 psill = 4.54,
 effrange = 179.1,
 block = c(20, 20)) {
-mod <- lm(boxcox(bci.blocks20[[z]]) ~ poly(x, y, degree = degreg),
+mod <- lm(boxcox(bci.blocks20[\link{z}]) ~ poly(x, y, degree = degreg),
 data = bci.blocks20
 )
 spatialres <- data.frame(
@@ -87,15 +105,15 @@ model = res.fit,
 block = block
 )
 
-newval <- res.kriged[["var1.pred"]] + predict(mod, as.data.frame(newgrid))
+newval <- res.kriged[\link{"var1.pred"}] + predict(mod, as.data.frame(newgrid))
 
 mat <- matrix(boxcoxinv(newval),
 nrow = length(newseqx),
 ncol = length(newseqy),
-byrow = F
+byrow = FALSE
 )
 
-return(as.im(t(mat), W = as.owin(bei.extra[[1]])))
+return(as.im(t(mat), W = as.owin(bei.extra[\link{1}])))
 }
 
 argu <- data.frame(
@@ -133,7 +151,7 @@ bcismooth <- lapply(bcismooth, function(im) {
 im$v <- signif(im$v, 6)
 im
 })
-save(bcismooth, file = "bcismooth.rda", compress = "xz", compression_level = 9)
+save(bcismooth, file = "data/bcismooth.rda", compress = "xz", compression_level = 9)
 }
 }
 \keyword{datasets}

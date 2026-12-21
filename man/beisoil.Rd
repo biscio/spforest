@@ -5,16 +5,36 @@
 \alias{beisoil}
 \title{Raw soil data for bei}
 \format{
-A list of 15 \code{im} with different resolutions, and given in the
-same order as in Jeff's paper
+An unnamed list of 15 \code{im} objects: \code{elev} and
+\code{grad} on a 101 x 201 grid, followed by the 13 soil concentrations
+on a 25 x 50 grid, in the order \code{Al}, \code{B}, \code{Ca},
+\code{Cu}, \code{Fe}, \code{K}, \code{Mg}, \code{Mn}, \code{P},
+\code{Zn}, \code{N}, \code{Nmin}, \code{pH}:
 \describe{
-\item{Al}{Al concentration ...}
+\item{elev}{Elevation.}
+\item{grad}{Slope gradient.}
+\item{Al}{Aluminium concentration.}
+\item{B}{Boron concentration.}
+\item{Ca}{Calcium concentration.}
+\item{Cu}{Copper concentration.}
+\item{Fe}{Iron concentration.}
+\item{K}{Potassium concentration.}
+\item{Mg}{Magnesium concentration.}
+\item{Mn}{Manganese concentration.}
+\item{P}{Phosphorus concentration.}
+\item{Zn}{Zinc concentration.}
+\item{N}{Nitrogen concentration.}
+\item{Nmin}{Mineral nitrogen concentration, N(min).}
+\item{pH}{Soil pH.}
 }
 }
 \usage{
 beisoil
 }
 \description{
-Contains the raw soil data of bei
+Raw soil covariates for the Barro Colorado Island (BCI) plot,
+companion to the \code{bei} point pattern of the 'spatstat.data' package.
+The soil concentrations come from the BCI soil maps
+(\url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}).
 }
 \keyword{datasets}

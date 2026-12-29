@@ -93,14 +93,20 @@ print.sptree <- function(x, ...) {
 #' )
 #' summary(arbre)
 summary.sptree <- function(object, fulltree = FALSE, ...) {
-  if (fulltree) {
-    output <- Reduce(rbind, object$tree)
-    rownames(output) <- NULL
-  } else {
+  # Replace NULL fields with NA so as.data.frame keeps all columns, then
+  # convert each node to a one-row data.frame and row-bind them. This handles
+  # single-node trees uniformly (Reduce(rbind, ...) returns its argument
+  # unchanged for a single-element list) and always returns a data.frame.
+  nodes <- lapply(object$tree, function(node) {
+    node[sapply(node, is.null)] <- NA
+    as.data.frame(node)
+  })
+  output <- do.call(rbind, nodes)
+  if (!fulltree) {
     # Just remove the imp and nodeID
-    output <- Reduce(rbind, object$tree)[, c(2, 3, 4, 5, 6, 7, 8)]
-    rownames(output) <- NULL
+    output <- output[, c(2, 3, 4, 5, 6, 7, 8)]
   }
+  rownames(output) <- NULL
   output
 }
 

@@ -7,7 +7,7 @@
 #' to \code{\link[spatstat.geom]{as.im}}.
 #' @param test.connected Logical. If \code{TRUE},
 #' \code{\link[spatstat.geom]{connected}} is applied to the tessellation to split tiles
-#' in different connected components. It is only useful if the windows of
+#' in different connected components. It is only useful if the window of
 #' observation of \code{X} is not convex.
 #'
 #' @details
@@ -37,7 +37,10 @@
 #' @return A list with two elements: \code{intensityim}, a pixel image of class
 #'   \code{\link[spatstat.geom]{im.object}} giving the estimated intensity, and
 #'   \code{intensitytess}, the \code{\link[spatstat.geom]{tess}} object of the
-#'   tessellation used to compute it.
+#'   tessellation intersected with the window of \code{X}. When
+#'   \code{test.connected = TRUE}, \code{intensitytess} is the tessellation
+#'   \emph{before} \code{\link[spatstat.geom]{connected}} is applied, while
+#'   \code{intensityim} is computed from the connected-components tessellation.
 #' @export
 #'
 #' @examples
@@ -53,14 +56,14 @@ tesstree <- function(X,
                      dimyx = c(128, 128),
                      test.connected = FALSE) {
   # gamma is the nb of points (not the intensity)
-  wind <- Window(X)
+  wind <- spatstat.geom::Window(X)
   enclose.rect <- spatstat.geom::owin(wind$xrange, wind$yrange)
 
   tol <- 2 / sqrt(gamma) # in order to add points outside the window
   # Alternative to avoid a polygonal windows.
   tess.points <- spatstat.geom::runifrect(
     gamma,
-    owin(
+    spatstat.geom::owin(
       xrange = enclose.rect$xrange + c(-tol, tol),
       yrange = enclose.rect$yrange + c(-tol, tol)
     )
@@ -76,7 +79,7 @@ tesstree <- function(X,
   delarea <- spatstat.geom::tile.areas(tmp) # collect the areas
 
   # mX <- marks(cut(X, tmp)) ## the alternative is very slightly quicker
-  mX <- tileindex(X$x, X$y, tmp)
+  mX <- spatstat.geom::tileindex(X$x, X$y, tmp)
 
   tile_ids <- if (test.connected) levels(tmp$image) else names(tmp$tiles)
   ptintess <- vapply(
@@ -84,7 +87,10 @@ tesstree <- function(X,
     FUN = function(i) sum(mX == i, na.rm = TRUE),
     FUN.VALUE = integer(1)
   )
-  return(list(intensityim = as.im(tmp, values = ptintess / delarea, dimyx = dimyx),
+  # Guard against zero-area tiles produced by the intersection
+  intensity_values <- ptintess / delarea
+  intensity_values[delarea <= 0] <- 0
+  return(list(intensityim = spatstat.geom::as.im(tmp, values = intensity_values, dimyx = dimyx),
               intensitytess = tmp0))
 }
 
@@ -105,14 +111,22 @@ tesstree <- function(X,
 #' @param listcovariates A list with all the covariates used for the tree. The
 #' covariates must be given as im object from the package spatstat.
 #' @param minpts A positive integer.
-#' The minimum number of points allowed to try to split a cell.
-#' @param minvol A positive integer.
-#' @param mtry Probability of choosing a covariate.
-#' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
-#' represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
-#' covariates are randomly chosen at each split.
+#' The minimum number of points required in a cell to attempt a split.
+#' Cells with \code{minpts} points or fewer are not split.
+#' @param minvol A positive number. The minimum area required in a cell to
+#' attempt a split. Cells with area \code{minvol} or smaller are not split.
+#' The default \code{-1} disables this criterion.
+#' @param mtry Controls how many covariates are considered at each split.
+#' If \code{randmtry = TRUE}, a probability in \eqn{(0, 1)} that each covariate
+#' is independently selected. If \code{randmtry = FALSE}, a positive integer
+#' giving the number of covariates randomly chosen at each split.
+#' @param randmtry Logical. If \code{TRUE}, \code{mtry} is interpreted as a
+#' probability (see above). If \code{FALSE}, \code{mtry} is interpreted as a
+#' count of covariates.
 #' @param score A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".
-#' @param threshold Minimum threshold to allow to split cell.
+#' @param threshold A positive number. The minimum area required for **each
+#' child cell** of a split for the split to be considered valid. Splits
+#' producing a child smaller than \code{threshold} are rejected.
 #' @param inforest Logical. Indicates if the function is run in a forest or not.
 #' @param valpts Optionally, the values of each covariate at the points of
 #'   \code{X}, as a list with one numeric vector per element of
@@ -128,19 +142,20 @@ tesstree <- function(X,
 #' build from covariates. The covariates need to be 
 #' input in a vectorised form in \code{vecval}. 
 #' 
-#' The tessellation is built iteratively, starting from 
-#' full window of \code{X} as the first cell, until there is less 
-#' than \code{minpts} points in a cell or 
-#' the area of the cell is less than \code{threshold}.
-#' 
-#' At each step, we look to split the cell 
-#' according to the sub and sup level sets of 
+#' The tessellation is built iteratively, starting from
+#' the full window of \code{X} as the first cell. A cell is no longer split
+#' when it contains \code{minpts} points or fewer, or when its area is smaller
+#' than \code{minvol}. Additionally, a split is
+#' only accepted if both child cells have area strictly greater than
+#' \code{threshold}.
+#'
+#' At each step, we look to split the cell
+#' according to the sub and sup level sets of
 #' the vectorised covariate in \code{vecval}.
-#' We choose among them the split that 
+#' We choose among them the split that
 #' gives the maximal score, given by \code{score}.
-#' Moreover, at each step, only a random subset of 
-#' covariates, each selected with probability \code{mtry}, 
-#' is used.
+#' Moreover, at each step, only a random subset of
+#' covariates is used, controlled by \code{mtry} and \code{randmtry}.
 #' 
 #' The arguments \code{dimcov}, \code{covrangex} and \code{covrangey}, 
 #' are passed to \code{\link[spatstat.geom]{im}} to return 
@@ -220,14 +235,15 @@ tesscovtree <- function(X,
   if (spatstat.geom::area.owin(X$window) <= threshold |
     spatstat.geom::npoints(X) <= minpts) {
     root$status <- 0
-    output <- list(
-      tree = list(root),
-      X = X,
-      namecov = names(listcovariates),
-      im = spatstat.geom::as.im(spatstat.geom::npoints(X) / spatstat.geom::area(X$window),
+      output <- list(
+        tree = list(root),
+        X = X,
+        namecov = names(listcovariates),
+        listcov = listcovariates,
+        im = spatstat.geom::as.im(spatstat.geom::npoints(X) / spatstat.geom::area(X$window),
         W = X$window
+        )
       )
-    )
     class(output) <- "sptree"
     return(output)
   }
@@ -243,7 +259,6 @@ tesscovtree <- function(X,
   todo[1L] <- 1L
   tlen <- 1L
   head <- 1L
-  knew <- 1 # next free node ID offset, as in the previous while-loop version
 
   while (head <= tlen) {
     i <- todo[head]
@@ -294,7 +309,7 @@ tesscovtree <- function(X,
       areasup <- areapixel * length(res.split$pixsup[[res.split$split_var]])
 
       childleft <- new_node(
-        nodeID = knew + 1,
+        nodeID = n_nodes + 1L,
         nodeCov = res.split$pixsub,
         nodeValpts = res.split$ptssub,
         nX = res.split$nsub,
@@ -303,7 +318,7 @@ tesscovtree <- function(X,
       )
 
       childright <- new_node(
-        nodeID = knew + 2,
+        nodeID = n_nodes + 2L,
         nodeCov = res.split$pixsup,
         nodeValpts = res.split$ptsup,
         nX = res.split$nsup,
@@ -312,8 +327,8 @@ tesscovtree <- function(X,
       )
 
       # Update the parent
-      node$left_daughter <- knew + 1
-      node$right_daughter <- knew + 2
+      node$left_daughter <- n_nodes + 1L
+      node$right_daughter <- n_nodes + 2L
       node$split_var <- res.split$split_var
       node$split_val <- res.split$split_val
       node$already_split <- TRUE
@@ -328,7 +343,6 @@ tesscovtree <- function(X,
       todo[tlen - 1L] <- n_nodes - 1L
       todo[tlen] <- n_nodes
     }
-    knew <- n_nodes
     nodes[[i]] <- node
   }
 
@@ -345,7 +359,7 @@ tesscovtree <- function(X,
   for (node in intensity_tree[idterm == 0]) {
     imgvec[node$nodeCov[[1]]] <- node$intensity_pred
   }
-  img <- im(
+  img <- spatstat.geom::im(
     matrix(imgvec,
       nrow = dimcov[1],
       ncol = dimcov[2], byrow = FALSE

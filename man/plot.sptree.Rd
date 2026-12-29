@@ -22,7 +22,7 @@ Plot spatial intensity tree
 }
 \examples{
 vecval0 <- lapply(beisoilres, FUN = function(i) {
-  c(as.matrix.im(i))
+  c(spatstat.geom::as.matrix.im(i))
 })
 arbre <- tesscovtree(
   X = spatstat.data::bei,

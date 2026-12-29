@@ -52,7 +52,7 @@ copied. This avoids copying \code{ncov * npix} values at every split.
 listcovariates <- spforest::beisoilres
 X <- spatstat.data::bei
 valpts <- lapply(listcovariates, FUN = function(i) i[X])
-vecval <- lapply(listcovariates, FUN = function(i) c(as.matrix.im(i)))
+vecval <- lapply(listcovariates, FUN = function(i) c(spatstat.geom::as.matrix.im(i)))
 areapixel <- listcovariates[[1]]$xstep * listcovariates[[1]]$ystep
 
 # On the root cell, the live indices are the non-NA entries of each vector

@@ -12,6 +12,9 @@
 #' @keywords internal
 oob_points <- function(forest, i) {
   n <- forest$X$n
+  if (is.null(forest$p)) {
+    stop("the forest has no 'p' component: out-of-bag indices are only defined for forests grown with covariates (tesscovforest/spforest with listcovariates).")
+  }
   if (forest$p == 0) {
     # bootstrap: pt_intree[[i]] holds sampled indices (with replacement)
     setdiff(seq_len(n), unique(forest$pt_intree[[i]]))
@@ -40,6 +43,9 @@ oob_points <- function(forest, i) {
 #' )
 #' OOBscr(forest)
 OOBscr <- function(forest) {
+  if (is.null(forest$trees)) {
+    stop("OOB scores require the individual trees of the forest: they are only available for covariate-based forests (see tesscovforest), not for tessellation-based ones (tessforest).")
+  }
   X <- forest$X # this is always the root
 
   oobtrees <- lapply(seq_along(forest$trees),
@@ -148,6 +154,9 @@ OOBoptim <- function(X, listcovariates, params, ...) {
 #' )
 #' # OOBppmscr(forest, covariates = spatstat.data::bei.extra)
 OOBppmscr <- function(forest, covariates, parallel = TRUE) {
+  if (is.null(forest$trees)) {
+    stop("OOB scores require the individual trees of the forest: they are only available for covariate-based forests (see tesscovforest), not for tessellation-based ones (tessforest).")
+  }
   X <- forest$X # this is always the root
 
   OOBppm <- run_forest_trees(

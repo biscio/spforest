@@ -26,5 +26,5 @@ forest <- spforest(
   mtry = 1,
   parallel = FALSE
 )
-as.im(forest)
+spatstat.geom::as.im(forest)
 }

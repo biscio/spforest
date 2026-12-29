@@ -46,7 +46,7 @@ Splitting cell
 }
 \examples{
 listcovariates <- spforest::beisoilres
-X <- bei
+X <- spatstat.data::bei
 valpts <- lapply(listcovariates,
   FUN = function(i) {
     i[X]
@@ -56,7 +56,7 @@ vecval <- lapply(spforest::beisoilres, FUN = function(i) {
   if (!spatstat.geom::is.im(i)) {
     stop("Elements of listcovar must be an im object")
   }
-  c(as.matrix.im(i))
+  c(spatstat.geom::as.matrix.im(i))
 })
 usecovariates <- c(rep(1, 5), rep(0, 5), rep(1, 5))
 areapixel <- listcovariates[[1]]$xstep * listcovariates[[1]]$ystep

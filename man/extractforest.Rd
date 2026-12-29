@@ -36,6 +36,6 @@ bigforest <- spforest(
 )
 smallforest <- extractforest(
   forest = bigforest,
-  whichtrees = c(2, 5)
+  whichtrees = c(1, 2)
 )
 }

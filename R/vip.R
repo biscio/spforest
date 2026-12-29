@@ -24,6 +24,9 @@
 #' )
 #' importance(forest, id_cov = 1)
 importance <- function(forest, id_cov, viptype = 4) {
+  if (!viptype %in% c(1, 2, 3, 4)) {
+    stop("viptype must be one of 1, 2, 3, 4.")
+  }
   # listZ <- forest$listcovsp
   X <- forest$X # this is always the root
   Z <- forest$listcov[[id_cov]] # list of cov
@@ -148,8 +151,8 @@ vip <- function(forest, viptype = 4, treesdetails = FALSE) {
     stop("There is no covariates on which computing the importance.")
   }
 
-  if (viptype != 4) {
-    warning("viptype has been set to 4. Other values are not implemented yet.")
+  if (!viptype %in% c(1, 2, 3, 4)) {
+    stop("viptype must be one of 1, 2, 3, 4.")
   }
 
   vipvals <- sapply(
@@ -157,7 +160,7 @@ vip <- function(forest, viptype = 4, treesdetails = FALSE) {
     FUN = function(i) {
       importance(forest,
         id_cov = i,
-        viptype = 4
+        viptype = viptype
       )
     }
   )

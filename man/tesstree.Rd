@@ -55,7 +55,7 @@ to split non-connected cells.
 }
 \examples{
 Z <- tesstree(
-  X = bei,
+  X = spatstat.data::bei,
   gamma = 100,
   dimyx = c(101, 201),
   test.connected = FALSE

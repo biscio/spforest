@@ -8,15 +8,16 @@
 #' @param areapixel The pixel area used in each covariates.
 #' @param score A score to choose among "lcv", "lcv2", "ent", "star", "ise", "isecv".
 #' @param threshold Minimum threshold to allow to split cell.
-#' \code{\link[spatstat.geom]{im}}.
 #'
-#' @return A list with  split_var = split_var,
-#' split_val = split_val,
-#' sublevels = sublevels,
-#' nsub = nsub,
-#' suplevels = suplevels,
-#' nsup = nsup,
-#' whystop = NULL
+#' @return A list with components \code{split_var} (index of the covariate
+#'   used for the split), \code{split_val} (the split value),
+#'   \code{valptssub}/\code{valptssup} (covariate values at the points of the
+#'   two children), \code{sublevels}/\code{suplevels} (covariate pixel values
+#'   of the two children, \code{NA} outside each child), \code{nsub}/\code{nsup}
+#'   (number of points in the two children), \code{whystop} (\code{NULL} when
+#'   the cell was split) and \code{scrsplit}/\code{scrdcr} (the split score and
+#'   its decrease with respect to the parent cell); or a character string
+#'   explaining why the cell cannot be split.
 #' @export
 #'
 #' @examples

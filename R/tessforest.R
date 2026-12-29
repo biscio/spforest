@@ -208,7 +208,9 @@ tessforest <- function(X,
 #' @seealso \code{\link{spforest}}, \code{\link{tessforest}},
 #'   \code{\link{tesscovtree}}, \code{\link{spforest.object}}
 #'
-#' @references \url{Article arxiv version}
+#' @references Biscio, C. and Lavancier, F. (2025). Nonparametric intensity
+#'   estimation of spatial point processes by random forests.
+#'   arXiv:2511.09307. \url{https://arxiv.org/abs/2511.09307}
 #'
 #' @examples
 #' forest <- tesscovforest(

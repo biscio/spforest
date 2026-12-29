@@ -34,7 +34,10 @@
 #' the function \code{\link[spatstat.geom]{connected}} is used
 #' to split non-connected cells.
 #'
-#' @return A pixel image, object of class \code{\link[spatstat.geom]{im.object}}.
+#' @return A list with two elements: \code{intensityim}, a pixel image of class
+#'   \code{\link[spatstat.geom]{im.object}} giving the estimated intensity, and
+#'   \code{intensitytess}, the \code{\link[spatstat.geom]{tess}} object of the
+#'   tessellation used to compute it.
 #' @export
 #'
 #' @examples
@@ -122,22 +125,22 @@ tesstree <- function(X,
 #' @details
 #' The function generates a spatial intensity 
 #' tree from a point pattern \code{X} using a tessellation 
-#' build from covariates. The covariates needs to be 
+#' build from covariates. The covariates need to be 
 #' input in a vectorised form in \code{vecval}. 
 #' 
-#' The tessellation is build iteratively, starting from 
+#' The tessellation is built iteratively, starting from 
 #' full window of \code{X} as the first cell, until there is less 
 #' than \code{minpts} points in a cell or 
-#' the area of the cell is less that \code{threshold}.
+#' the area of the cell is less than \code{threshold}.
 #' 
 #' At each step, we look to split the cell 
 #' according to the sub and sup level sets of 
 #' the vectorised covariate in \code{vecval}.
 #' We choose among them the split that 
 #' gives the maximal score, given by \code{score}.
-#' Moreover, at each step, only a randomly subset of 
-#' to covariates, each selected with probability \code{mtry} 
-#' are used.
+#' Moreover, at each step, only a random subset of 
+#' covariates, each selected with probability \code{mtry}, 
+#' is used.
 #' 
 #' The arguments \code{dimcov}, \code{covrangex} and \code{covrangey}, 
 #' are passed to \code{\link[spatstat.geom]{im}} to return 
@@ -151,8 +154,10 @@ tesstree <- function(X,
 #' it uses a lot of memory to create many copies of \code{X}. 
 #' To avoid this, set \code{inforest=T}.
 #'
-#' @return A pixel image as 
-#' \code{\link[spatstat.geom]{im.object}}.
+#' @return An object of class \code{sptree} (see \code{\link{sptree.object}}):
+#'   a list with components \code{tree} (the list of the nodes of the tree),
+#'   \code{X}, \code{namecov}, \code{listcov} (only when \code{inforest = FALSE})
+#'   and \code{im}, the pixel image of the estimated intensity.
 #' @export
 #'
 #' @examples

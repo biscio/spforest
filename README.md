@@ -79,11 +79,11 @@ The computation of the random forest intensity estimator is handled by
 the `spforest` function. It applies to a point pattern of class `ppp`
 and the covariates are supplied as a list of images (of class `im`).
 
-For this notebook, the hyperparameters are set arbitrarely to
+For this notebook, the hyperparameters are set arbitrarily to
 
 - `Ntree = 100`: 100 tree intensity estimators are averaged;
 - `mtry = 3`: at each split in a tree, the three covariates are used;
-- `minpts = 100`: we do not try to split a cell if there is less that
+- `minpts = 100`: we do not try to split a cell if there is less than
   100 points in the cell.
 
 (Note that these hyperparameters can be optimised by OOB
@@ -123,7 +123,7 @@ default behavior of the `spforest` function when no covariates are
 specified.
 
 The intensity estimator is then computed with `Ntree` independent and
-identically distributed Poisson Voronoï tessellations, each with
+identically distributed Poisson Voronoi tessellations, each with
 intensity `gamma`. A sensible default value for `gamma` is computed
 automatically, based on the Freedman-Diaconis rule for selecting
 histogram bin widths.
@@ -160,7 +160,7 @@ view3d(theta = 20, phi = 0)
 style="width:70.0%" />
 
 We now estimate the intensity of points, using `Ntree=100` independent
-Poisson Voronoï tessellations generated on the manifold.
+Poisson Voronoi tessellations generated on the manifold.
 
 ``` r
 forestmesh <- spforest(X = XX, Ntree = 100, parallel = FALSE)
@@ -171,7 +171,7 @@ view3d(theta = 20, phi = 0)
 <img src="README_files/figure-commonmark/unnamed-chunk-13-2.-rgl.png"
 style="width:70.0%" />
 
-## Random forest intensity estimation with factor valued covariable.
+## Random forest intensity estimation with factor valued covariate.
 
 The `spforest` function can also handle factor valued covariates. To
 that end, we assign to each region with a given factor value, the number

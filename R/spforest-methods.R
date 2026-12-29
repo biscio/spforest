@@ -32,6 +32,9 @@
 #' before computing a tree intensity estimator.
 #' \item \code{mtry}, the argument \code{mtry}
 #' of \code{\link[spforest]{spforest}}.
+#' \item \code{tesselations}, only present for tessellation-based forests
+#' (\code{listcov = NULL}): the list of the tessellations used to grow
+#' each tree.
 #' }
 #' The class \code{spforest.object} has methods
 #' \code{\link[spforest]{print.spforest}},  \code{\link[spforest]{plot.spforest}}
@@ -40,7 +43,7 @@ NULL
 
 #' Printing spatial intensity forest
 #'
-#' @param x A spatial intensity forest return by spforest function
+#' @param x A spatial intensity forest returned by \code{\link[spforest]{spforest}}
 #' @param ... Additional arguments
 #'
 #' @return A description of the random intensity forest with
@@ -66,7 +69,7 @@ print.spforest <- function(x, ...) {
 
 
   if (is.null(x$listcov)) {
-    cat("No covariate has been given: each tree has been generated with a random tesselation.\n")
+    cat("No covariate has been given: each tree has been generated with a random tessellation.\n")
   } else {
     cat(length(x$listcov), "covariates used: ")
     cat(paste0(paste(names(x$listcov), collapse = ", "), "."), "\n")
@@ -127,7 +130,7 @@ predict.spforest <- function(object, newdata, ...) {
 #'
 #' Plot a \code{\link{spforest.object}}.
 #'
-#' @param x A spatial intensity tree return by spforest function
+#' @param x A spatial intensity forest returned by \code{\link[spforest]{spforest}}
 #' @param ... additional arguments
 #' @param main A title for the plot.
 #'
@@ -165,7 +168,10 @@ plot.spforest <- function(x, ..., main = "Spatial Intensity Forest") {
 #' @param offset Offset added before taking the log.
 #' @param ... additional arguments
 #'
-#' @details details
+#' @details The mesh of \code{x} is drawn in an RGL window, with each triangle
+#'   coloured according to its estimated intensity (\code{tridensity}), using
+#'   \code{\link{plot_manifold_intensity}}. When \code{log = TRUE}, the log of
+#'   \code{x + offset} is plotted instead of \code{x}.
 #' @export
 #'
 #' @examples
@@ -243,7 +249,7 @@ as.im.spforest <- function(X, ...) {
 #'
 #' @details
 #' The function merges two \code{\link{spforest}[spforest.object]} by concatenating
-#' their entires \code{trees}, \code{pt_intree} and
+#' their entries \code{trees}, \code{pt_intree} and
 #' averaging their intensity estimates given by their entries \code{imforest}.
 #' If any of the entries \code{p}, \code{mtry}, \code{listcov} or \code{X} is different,
 #' the function returns an error.

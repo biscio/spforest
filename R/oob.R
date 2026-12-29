@@ -77,7 +77,7 @@ OOBscr <- function(forest) {
 #'
 #' @details
 #' A spatial random forest is generated from the combinations of all the
-#' arguments given in params. If Ntree is not given, it is set to 50 by defaults.
+#' arguments given in params. If Ntree is not given, it is set to 50 by default.
 #' The arguments ... are passed to the function \code{\link{spforest}}.
 #'
 #' @return A dataframe with one column per entry of \code{params}, plus an

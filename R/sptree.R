@@ -15,7 +15,6 @@
 #' \item \code{X}, the point pattern used to estimate the tree.
 #' \item{namecov}, the name of the covariates used in 
 #' \code{listcovariates}.
-#' \item{namelist}, TODO.
 #' \item \code{listcov}, the list of covariates used.
 #' \item \code{im}, a pixel image, as \code{\link[spatstat.geom]{im.object}},
 #'  representing the estimated intensity.
@@ -25,7 +24,7 @@ NULL
 
 #' Printing spatial intensity tree
 #'
-#' @param x A spatial intensity tree return by tesstree function
+#' @param x A spatial intensity tree returned by \code{\link{tesstree}}
 #' @param ... Additional arguments
 #'
 #' @return A description of the random intensity tree with
@@ -71,7 +70,7 @@ print.sptree <- function(x, ...) {
 
 #' Summary of a spatial intensity tree
 #'
-#' @param object A spatial intensity tree return by tesstree function
+#' @param object A spatial intensity tree returned by \code{\link{tesstree}}
 #' @param fulltree Should we print all the column of the matrix?
 #' @param ... Additional arguments
 #'
@@ -110,7 +109,7 @@ summary.sptree <- function(object, fulltree = F, ...) {
 
 #' Plot spatial intensity tree
 #'
-#' @param x A spatial intensity tree return by tesstree function
+#' @param x A spatial intensity tree returned by \code{\link{tesstree}}
 #' @param ... additional arguments
 #' @param main Title of the plot.
 #'
@@ -153,7 +152,9 @@ plot.sptree <- function(x, ..., main = "Spatial Intensity Tree") {
 #' @param newdata a xy vector or a ppp object
 #' @param ... Additional argument
 #'
-#' @return A number .....
+#' @return A numeric vector with the estimated intensity at the locations of
+#'   \code{newdata} (the values of the pixel image \code{object$im} at those
+#'   locations).
 #' @export
 #'
 #' @examples

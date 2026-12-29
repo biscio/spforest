@@ -13,7 +13,9 @@
 #' @return A numeric number
 #'
 #' @details
-#' Provide a lot of info blabla
+#' The score of a split is the sum of the scores of the two children,
+#' computed from the number of points \code{n1}, \code{n2} and the areas
+#' \code{W1area}, \code{W2area} of the children.
 #'
 #' @export
 #'

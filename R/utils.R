@@ -25,7 +25,7 @@ smallest_pixelarea <- function(x) {
 }
 
 
-#' Tesselation intensityy by rule of thumb
+#' Tessellation intensity by rule of thumb
 #'
 #' @param X The observed data point pattern,
 #' as a \code{\link[spatstat.geom]{ppp.object}}.
@@ -123,7 +123,8 @@ rand_covar <- function(listcovariates, mtry = 1, randmtry = FALSE) {
 #' of a tree and not just the pixel image of the intensity that
 #' it outputs.
 #'
-#' @return A number .....
+#' @return A numeric vector with the predicted intensity at each location of
+#'   \code{newdata}.
 #' @export
 #'
 #' @examples

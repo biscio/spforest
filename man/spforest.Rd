@@ -10,7 +10,7 @@ spforest(
   Ntree = 10,
   minpts = spatstat.geom::npoints(X)/10,
   minvol = -1,
-  mtry = floor(0.7 * length(listcovariates)),
+  mtry = max(1, floor(0.7 * length(listcovariates))),
   randmtry = FALSE,
   p = 0,
   score = "lcv",
@@ -34,11 +34,10 @@ objects, or \code{NULL} (default) for a forest built from random
 tessellations only. Factor-valued images are converted to numeric ones
 internally with \code{\link{imfcttoreal}}.}
 
-\item{Ntree}{Number of trees in the forest.}
+\item{Ntree}{A positive integer. The number of trees in the forest.}
 
-\item{minpts}{A positive integer. The minimum number of points in a cell
-below which the cell is no longer split. Only used when
-\code{listcovariates} is not \code{NULL}.}
+\item{minpts}{A positive number. The minimum number of points in a cell
+below which the cell is no longer split. Only used when \code{listcovariates} is not \code{NULL}.}
 
 \item{minvol}{A positive number. The minimum cell area below which the cell
 is no longer split. The default \code{-1} disables this criterion.
@@ -46,11 +45,13 @@ Only used when \code{listcovariates} is not \code{NULL}.}
 
 \item{mtry}{Controls how many covariates are considered at each split:
 a number in \eqn{[0,1)} if \code{randmtry = TRUE}, otherwise an integer
-count of randomly chosen covariates.}
+count of randomly chosen covariates. Only used when
+\code{listcovariates} is not \code{NULL}.}
 
 \item{randmtry}{Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
 represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
-covariates are randomly chosen at each split.}
+covariates are randomly chosen at each split. Only used when
+\code{listcovariates} is not \code{NULL}.}
 
 \item{p}{A number in \eqn{[0,1)}
 controlling the sampling of points used to grow each tree.
@@ -63,12 +64,16 @@ Only used when \code{listcovariates} is not \code{NULL}.}
 \item{score}{A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".
 Only used when \code{listcovariates} is not \code{NULL}.}
 
-\item{threshold}{Minimum cell area required to attempt a split.
-Only used when \code{listcovariates} is not \code{NULL}.}
+\item{threshold}{Minimum cell area required to attempt a split. Only used
+when \code{listcovariates} is not \code{NULL}.}
 
 \item{gamma}{An integer. The number of points used to generate the random
-tessellation. If \code{NULL} (default), chosen by \code{\link{gamma_choice}}.
-Only used when \code{listcovariates} is \code{NULL}.}
+tessellation when \code{listcovariates} is \code{NULL} and \code{X} has no
+\code{mesh} component; if \code{NULL} (default), chosen by
+\code{\link{gamma_choice}}. When \code{X} has a \code{mesh} component,
+\code{gamma} is instead passed as the \code{intensity} argument of
+\code{\link{manifold_forest}} (the number of dummy points sampled on the
+mesh for each tree).}
 
 \item{dimyx}{A vector of two integers. The dimensions of the output image passed
 to \code{\link[spatstat.geom]{as.im}}.
@@ -80,7 +85,7 @@ in different connected components. It is only useful if the windows of
 observation of \code{X} is not convex.
 Only used when \code{listcovariates} is \code{NULL}.}
 
-\item{verbose}{If TRUE, display progress bar.}
+\item{verbose}{If \code{TRUE}, display a progress bar.}
 
 \item{parallel}{Controls parallelism and random-seed handling for generating trees.
 If \code{FALSE}, trees are fitted sequentially with \code{\link[base]{lapply}},
@@ -94,7 +99,8 @@ registered beforehand with \code{\link[future]{plan}} (e.g.
 returns an error.
 See \code{\link[future.apply]{future_lapply}} and the
 \href{https://future.futureverse.org/index.html}{future package documentation}
-for details on supported backends and seed formats.}
+for details on supported backends and seed formats.
+Ignored for manifold forests, which are grown sequentially.}
 
 \item{cpp}{Logical. Only used when \code{listcovariates} is not \code{NULL}
 (i.e. when the forest is computed by \code{\link{tesscovforest}}): if
@@ -104,9 +110,9 @@ are identical. If \code{FALSE} (default), the R implementation is used.
 Ignored for tessellation-based and manifold forests.}
 }
 \value{
-An object of class \code{\link{spforest}} (see
-\code{\link{spforest.object}}), or of class \code{spforestmesh} when
-\code{X} has a \code{mesh} component.
+An object of class \code{"spforest"} (see
+\code{\link{spforest.object}}), or of class \code{"spforestmesh"} (see
+\code{\link{new_spforestmesh}}) when \code{X} has a \code{mesh} component.
 }
 \description{
 Estimate the intensity of a spatial point process by random intensity forest.
@@ -119,12 +125,15 @@ computed with \code{\link{manifold_forest}};
 \item else if \code{listcovariates} is not \code{NULL}, a covariate-based
 random intensity forest is computed with \code{\link{tesscovforest}},
 and \code{minpts}, \code{minvol}, \code{mtry}, \code{randmtry},
-\code{p}, \code{score} and \code{threshold} apply;
+\code{p}, \code{score}, \code{threshold} and \code{cpp} apply;
 \item otherwise, a tessellation-based random intensity forest is computed
 with \code{\link{tessforest}}, and \code{gamma}, \code{dimyx} and
 \code{test.connected} apply.
 }
-All arguments are passed to the corresponding function.
+Only the arguments relevant to the chosen builder are passed to it: a
+manifold forest receives \code{Ntree}, \code{gamma} (as \code{intensity})
+and \code{verbose} only, and is grown sequentially, so \code{parallel} and
+\code{cpp} are ignored.
 }
 \examples{
 forestwithcov <- spforest(
@@ -139,7 +148,7 @@ plot(forestwithcov)
 forestwithoutcov <- spforest(
   X = spatstat.data::bei,
   gamma = 50,
-  dimyx = c(51,  01),
+  dimyx = c(51, 101),
   Ntree = 50,
   parallel = FALSE
 )

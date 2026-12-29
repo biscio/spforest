@@ -177,10 +177,13 @@ static bool split_core(
 }
 
 // new_node() in R initialises the daughter/split/score fields to logical NA
-// and status to double 1; node IDs and daughter IDs are double (knew <- 1),
-// split_var is integer. Reproduce those exact types so the node lists are
-// identical() to the R path. nodeCov/nodeValpts are omitted: in the forest
-// path tesscovtree() strips them (assigning NULL removes the list element).
+// and status to double 1. The root keeps the double literal nodeID = 1 it is
+// created with, while children get integer IDs (n_nodes + 1L) and split nodes
+// get integer daughter IDs (node$left_daughter <- n_nodes + 1L); terminal
+// nodes keep the logical NA daughters. Reproduce those exact types so the
+// node lists are identical() to the R path. nodeCov/nodeValpts are omitted:
+// in the forest path tesscovtree() strips them (assigning NULL removes the
+// list element).
 static Rcpp::RObject na_or(int x, bool as_double) {
   if (x == NA_INTEGER) return Rcpp::LogicalVector::create(NA_LOGICAL);
   if (as_double) return Rcpp::NumericVector::create((double)x);
@@ -190,14 +193,14 @@ static Rcpp::RObject na_or(double x) {
   if (ISNAN(x)) return Rcpp::LogicalVector::create(NA_LOGICAL);
   return Rcpp::NumericVector::create(x);
 }
-static Rcpp::List make_node(int nodeID, int left, int right, int nX, double areaX,
+static Rcpp::List make_node(int nodeID, bool root_node, int left, int right, int nX, double areaX,
                             int split_var, double split_val, double status,
                             double intensity_pred, bool already_split,
                             Rcpp::RObject whystop, double scrsplit, double scrdcr) {
   return Rcpp::List::create(
-    Rcpp::Named("nodeID") = na_or(nodeID, true),
-    Rcpp::Named("left_daughter") = na_or(left, true),
-    Rcpp::Named("right_daughter") = na_or(right, true),
+    Rcpp::Named("nodeID") = na_or(nodeID, root_node),
+    Rcpp::Named("left_daughter") = na_or(left, false),
+    Rcpp::Named("right_daughter") = na_or(right, false),
     Rcpp::Named("nX") = nX,
     Rcpp::Named("areaX") = areaX,
     Rcpp::Named("split_var") = na_or(split_var, false),
@@ -276,7 +279,7 @@ Rcpp::List tesscovtree_cpp(Rcpp::NumericMatrix vecmat,
   // Early return, as in tesscovtree()
   if (area_window <= threshold || nX <= minpts) {
     Rcpp::List nodes = Rcpp::List::create(make_node(
-      1, NA_INTEGER, NA_INTEGER, nX, area_window, NA_INTEGER, NA_REAL, 0.0,
+      1, true, NA_INTEGER, NA_INTEGER, nX, area_window, NA_INTEGER, NA_REAL, 0.0,
       root.intensity_pred, true, R_NilValue, NA_REAL, NA_REAL));
     return Rcpp::List::create(Rcpp::Named("early") = true,
                               Rcpp::Named("const") = root.intensity_pred,
@@ -362,7 +365,7 @@ Rcpp::List tesscovtree_cpp(Rcpp::NumericMatrix vecmat,
     const Node& nd = *nodes[i];
     Rcpp::RObject whystop = R_NilValue;
     if (nd.whystop != 0) whystop = Rcpp::CharacterVector::create(stopmsg[nd.whystop - 1]);
-    out_nodes[i] = make_node(i + 1, nd.left_daughter, nd.right_daughter, nd.nX, nd.areaX,
+    out_nodes[i] = make_node(i + 1, i == 0, nd.left_daughter, nd.right_daughter, nd.nX, nd.areaX,
                              nd.split_var, nd.split_val, (double)nd.status,
                              nd.intensity_pred, nd.already_split, whystop,
                              nd.scrsplit, nd.scrdcr);

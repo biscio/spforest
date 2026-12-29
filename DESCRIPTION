@@ -1,6 +1,6 @@
 Package: spforest
 Title: Spatial Random Forest
-Version: 0.0.0.947
+Version: 0.1.0
 Authors@R: 
     person("Christophe", "Biscio", , "christophe@math.aau.dk", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-2218-6825"))
@@ -16,12 +16,13 @@ Description: Implementation of the nonparametric intensity estimation of
     partitioning, prediction and plotting methods, and parallel tree
     generation through the 'future' package.
 License: MIT + file LICENSE
+URL: https://github.com/biscio/spforest, https://arxiv.org/abs/2511.09307
+BugReports: https://github.com/biscio/spforest/issues
 LazyData: true
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends: 
-    R (>= 4.1.0),
-    spatstat.geom (>= 3.3-2)
+    R (>= 4.1.0)
 Imports: 
     Rcpp,
     future,
@@ -29,6 +30,7 @@ Imports:
     graphics,
     grDevices,
     methods,
+    spatstat.geom (>= 3.3-2),
     spatstat.model,
     spatstat.random,
     stats,
@@ -46,5 +48,5 @@ Suggests:
     spatstat.data,
     tinytest
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 7.3.2
 RoxygenNote: 7.3.2

@@ -30,6 +30,10 @@ run_forest_trees <- function(x, tree_fun, parallel = TRUE, verbose = FALSE,
     stop('"parallel" must have the same form as the argument "future.seed" of the package "future.apply", for example an integer, a valid L\'Ecuyer seed, TRUE or FALSE.')
   }
 
+  if (is.null(parallel)) {
+    stop('"parallel" must not be NULL: use FALSE for sequential evaluation or a valid future.seed value (an integer, TRUE, or a L\'Ecuyer-CMRG seed).')
+  }
+
   sequential <- is(future::plan(), "sequential")
 
   if (parallel != FALSE && sequential) {
@@ -110,7 +114,7 @@ is_valid_future_seed <- function(seed) {
   }
 
   if (is.logical(seed)) {
-    return(length(seed) == 1L)
+    return(length(seed) == 1L && !is.na(seed))
   }
 
   getFromNamespace("is_lecyer_cmrg_seed", "future")(seed) || (is.numeric(seed) && length(seed) == 1L && is.finite(seed))

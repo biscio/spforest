@@ -4,7 +4,7 @@
 \alias{summary.sptree}
 \title{Summary of a spatial intensity tree}
 \usage{
-\method{summary}{sptree}(object, fulltree = F, ...)
+\method{summary}{sptree}(object, fulltree = FALSE, ...)
 }
 \arguments{
 \item{object}{A spatial intensity tree returned by \code{\link{tesstree}}}

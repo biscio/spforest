@@ -74,8 +74,8 @@ for (t in seq_along(d_r$trees)) {
 # Check the results are the same between the R code and Rcpp
 dummy_cov <- function(n) {
 
-nr <- sample(5:50, size= 1, replace = F)
-nc <- sample(5:50, size = 1, replace = F)
+nr <- sample(5:50, size= 1, replace = FALSE)
+nc <- sample(5:50, size = 1, replace = FALSE)
 
 x1 <- sample(0:floor(nr/2), size = 1)
 x2 <- sample((x1+1):nr, size= 1)   

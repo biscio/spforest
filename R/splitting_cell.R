@@ -75,8 +75,8 @@ splitcell <- function(X,
   # Rebuild the full NA-padded level-set vectors of the children
   splitsub <- (vecval[[res$split_var]] < res$split_val)
   subvalpts <- (valpts[[res$split_var]] < res$split_val)
-  nsub <- sum(subvalpts, na.rm = T)
-  nsup <- sum(!subvalpts, na.rm = T)
+  nsub <- sum(subvalpts, na.rm = TRUE)
+  nsup <- sum(!subvalpts, na.rm = TRUE)
 
   idx_sub <- which(subvalpts)
   valptssub <- lapply(valpts, function(j) {

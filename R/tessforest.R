@@ -367,7 +367,7 @@ tesscovforest <- function(X,
         )
       } else {
         img <- im(
-          matrix(res$im, nrow = dimcov[1], ncol = dimcov[2], byrow = F),
+          matrix(res$im, nrow = dimcov[1], ncol = dimcov[2], byrow = FALSE),
           xrange = covrangex,
           yrange = covrangey
         )

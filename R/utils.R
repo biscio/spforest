@@ -240,7 +240,7 @@ findparent <- function(ID, idleft, idright) {
 imfcttoreal <- function(Z, X) {
   if (Z$type != "real") {
     newval <- sapply(
-      spatstat.geom::split.ppp(x = X, f = Z, include.lowest = T),
+      spatstat.geom::split.ppp(x = X, f = Z, include.lowest = TRUE),
       FUN = function(i) {
         spatstat.geom::intensity(i)
       }

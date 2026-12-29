@@ -37,7 +37,7 @@
 #   minpts = 20,
 #   p = 0,
 #   mtry = 7,
-#   parallel = F
+#   parallel = FALSE
 # )
 # mean(abs(as.im(foo) - trueint))
 # 
@@ -87,7 +87,7 @@
 #   minpts = 40,
 #   p = 0,
 #   mtry = 7,
-#   parallel = F
+#   parallel = FALSE
 # )
 # mean(abs(as.im(foo) - trueint))
 # vip(foo)
@@ -107,7 +107,7 @@
 # W <- cut.im(beisoilres$Al,
 #   breaks =
 #     quantile(beisoilres$Al),
-#   include.lowest = T
+#   include.lowest = TRUE
 # )
 # 
 # levels(W) <- letters[1:4]
@@ -119,7 +119,7 @@
 # facbei <- lapply(beisoilres, FUN = function(i) {
 #   W <- cut.im(i,
 #     breaks = quantile(i),
-#     include.lowest = T
+#     include.lowest = TRUE
 #   )
 # 
 #   levels(W) <- letters[1:4]
@@ -133,7 +133,7 @@
 #          Ntree = 100,
 #          mtry = 10,
 #          minpts = 40,
-#          parallel = F)
+#          parallel = FALSE)
 # 
 # plot(log(as.im(foo)))
 # 
@@ -177,7 +177,7 @@
 #                 Ntree = 100,
 #                 mtry = 10,
 #                 minpts = 40,
-#                 parallel = F)
+#                 parallel = FALSE)
 # 
 # vip(foo)
 # 

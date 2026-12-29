@@ -92,7 +92,7 @@ print.sptree <- function(x, ...) {
 #'   minpts = 500
 #' )
 #' summary(arbre)
-summary.sptree <- function(object, fulltree = F, ...) {
+summary.sptree <- function(object, fulltree = FALSE, ...) {
   if (fulltree) {
     output <- Reduce(rbind, object$tree)
     rownames(output) <- NULL

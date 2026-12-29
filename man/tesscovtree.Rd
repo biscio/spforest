@@ -18,7 +18,7 @@ tesscovtree(
   randmtry = FALSE,
   score = "lcv",
   threshold = spatstat.geom::area(X)/10000,
-  inforest = F,
+  inforest = FALSE,
   valpts = NULL
 )
 }
@@ -106,7 +106,7 @@ This is useful for information purposes.
 However, if the function is run
 as part of an intensity tessellation forest,
 it uses a lot of memory to create many copies of \code{X}.
-To avoid this, set \code{inforest=T}.
+To avoid this, set \code{inforest = TRUE}.
 }
 \examples{
 vecval0 <- lapply(beisoilres, FUN = function(i) {

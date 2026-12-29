@@ -152,7 +152,7 @@ tesstree <- function(X,
 #' However, if the function is run 
 #' as part of an intensity tessellation forest, 
 #' it uses a lot of memory to create many copies of \code{X}. 
-#' To avoid this, set \code{inforest=T}.
+#' To avoid this, set \code{inforest = TRUE}.
 #'
 #' @return An object of class \code{sptree} (see \code{\link{sptree.object}}):
 #'   a list with components \code{tree} (the list of the nodes of the tree),
@@ -190,7 +190,7 @@ tesscovtree <- function(X,
                         randmtry = FALSE,
                         score = "lcv",
                         threshold = spatstat.geom::area(X) / 1e4,
-                        inforest = F,
+                        inforest = FALSE,
                         valpts = NULL) {
   if (is.null(valpts)) {
     valpts <- lapply(listcovariates,
@@ -348,7 +348,7 @@ tesscovtree <- function(X,
   img <- im(
     matrix(imgvec,
       nrow = dimcov[1],
-      ncol = dimcov[2], byrow = F
+      ncol = dimcov[2], byrow = FALSE
     ),
     xrange = covrangex,
     yrange = covrangey

@@ -1,0 +1,169 @@
+---
+title: "Spatial random forest intensity estimation with spforest"
+author: "Christophe Biscio"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Spatial random forest intensity estimation with spforest}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(comment = "#", fig.width = 6, fig.height = 5)
+library(spforest)
+library(spatstat.geom)
+library(spatstat.random)
+set.seed(10)
+```
+
+## Introduction
+
+The **spforest** package implements the nonparametric intensity estimation
+of spatial point processes by random forests of Biscio and Lavancier (2025,
+arXiv:2511.09307). Two families of forests are available:
+
+- **tessellation forests** (`tessforest`), where each tree is built from an
+  independent random Voronoi tessellation of the observation window;
+- **covariate forests** (`tesscovforest`), where each tree recursively splits
+  the window according to covariate images.
+
+The main entry point is `spforest()`, which dispatches to the right builder,
+and returns an object of class `spforest` with `plot`, `print`, `predict`,
+`merge` and `as.im` methods. Out-of-bag scores (`OOBscr`, `OOBoptim`,
+`OOBppmscr`) and covariate importance measures (`vip`, `vipplot`,
+`importance`, `boxplot`) are also provided. Forests can additionally be grown
+on a 3D manifold given as a mesh surface (see the last section).
+
+This vignette illustrates the basic workflow on simulated data.
+
+## Simulating a dataset
+
+We simulate three realisations of a Gaussian random field, used as
+covariates, and an inhomogeneous Poisson point process whose intensity
+depends on the first one (normalised to about 500 points on average).
+
+```{r simulate}
+simcov <- solapply(
+  rGRFexpo(W = square(1), mu = 0, var = 0.2, scale = 0.2, nsim = 3),
+  exp
+)
+names(simcov) <- c("A", "B", "C")
+
+lambda0 <- 500 * simcov[[1]] / integral(simcov[[1]])
+X <- rpoispp(lambda = lambda0)
+
+par(mfrow = c(1, 2))
+plot(lambda0, main = "True intensity")
+plot(X, main = "Point pattern", pch = 20, cex = 0.8)
+```
+
+## Random forest with covariates
+
+The covariates are supplied as a list of pixel images (`im` objects). The
+hyperparameters below are chosen for illustration; in practice they can be
+tuned by out-of-bag cross-validation with `OOBoptim` (see below).
+
+```{r forest-cov}
+RF <- spforest(
+  X = X,
+  listcovariates = simcov,
+  Ntree = 20,
+  mtry = 3,
+  minpts = 100,
+  parallel = FALSE
+)
+plot(RF, main = "RF intensity estimation with covariates")
+```
+
+The variable importance of each covariate is computed with `vip` and
+plotted with `vipplot`. As expected, the covariate `A` driving the true
+intensity is the most important one.
+
+```{r vip}
+vipplot(RF, sorted = TRUE)
+```
+
+The fitted forest can be evaluated at arbitrary locations with `predict`:
+
+```{r predict}
+predict(RF, c(0.5, 0.5))
+predict(RF, runifpoint(5, win = Window(X)))
+```
+
+## Tuning hyperparameters with OOB cross-validation
+
+`OOBoptim` grows a forest for each combination of the given `mtry`,
+`minpts` and `minvol` values and returns the corresponding OOB score
+(`OOBscr`), so that the best combination can be selected.
+
+```{r ooboptim}
+params <- list(mtry = c(1, 3), minpts = c(50, 100), minvol = -1, Ntree = 5)
+(oob <- OOBoptim(X = X, listcovariates = simcov, params = params, parallel = FALSE))
+```
+
+## Tessellation forest without covariates
+
+When no covariate is given, `spforest` grows a forest of trees built from
+independent random Voronoi tessellations of the window (`tessforest`). The
+number of tessellation points `gamma` can be chosen by the Freedman--Diaconis
+rule of thumb (`gamma_choice`); this is the default.
+
+```{r forest-nocov}
+RFnocov <- spforest(X, Ntree = 20, dimyx = c(64, 64), parallel = FALSE)
+plot(RFnocov, main = "RF intensity estimation without covariates")
+```
+
+## Factor-valued covariates
+
+Factor-valued images are converted internally to numeric ones by
+`imfcttoreal`, which assigns to each factor level the empirical intensity of
+the points falling in that region. They can therefore be used directly as
+covariates:
+
+```{r factor-cov}
+Z <- as.im(matrix(factor(letters[sample(9)]), nrow = 3), W = square(1))
+Znum <- imfcttoreal(Z, X)
+allcov <- append(simcov, list(Znum))
+names(allcov)[4] <- "FactorCov"
+
+RFfac <- spforest(
+  X = X,
+  listcovariates = allcov,
+  Ntree = 20,
+  mtry = 4,
+  minpts = 100,
+  parallel = FALSE
+)
+plot(RFfac, main = "RF intensity estimation with a factor covariate")
+```
+
+## Intensity estimation on a 3D manifold
+
+When the point pattern is observed on a surface given as a 3D mesh (class
+`mesh3d`, e.g. built with `pptomesh` from a point pattern and an elevation
+image), `spforest` grows a manifold forest (`manifold_forest`) and returns a
+`spforestmesh` object that can be plotted in an RGL window with
+`plot`/`plot_manifold_intensity`. The package data `simppface` contains a
+simulated point pattern on the `humface` mesh from **Rvcg**:
+
+```{r manifold, eval = FALSE}
+library(rgl)
+library(Rvcg)
+XX <- simppface                       # list(mesh, pp), simulated on humface
+forestmesh <- spforest(X = XX, Ntree = 20, parallel = FALSE)
+plot(forestmesh)                      # 3D plot in an rgl window
+plot_manifold_intensity(forestmesh, points = TRUE, colorbar = TRUE)
+```
+
+Building the mesh from planar data first requires **fields** and **RANN**:
+
+```{r pptomesh, eval = FALSE}
+res <- pptomesh(X = spatstat.data::bei, elev = spatstat.data::bei.extra$elev)
+forestonmesh <- spforest(X = res, Ntree = 20, parallel = FALSE)
+```
+
+## References
+
+Biscio, C. and Lavancier, F. (2025). Nonparametric intensity estimation of
+spatial point processes by random forests. arXiv:2511.09307.
+<https://arxiv.org/abs/2511.09307>

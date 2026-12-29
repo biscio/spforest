@@ -64,8 +64,8 @@ pptomesh <- function(X, elev, correction = 6) {
   # triangles
   faces <- matrix(0, nrow = 3, ncol = 2 * (nx - 1) * (ny - 1))
   k <- 1
-  for (i in 1:(nx - 1)) {
-    for (j in 1:(ny - 1)) {
+  for (i in seq_len(nx - 1)) {
+    for (j in seq_len(ny - 1)) {
       v0 <- (j - 1) * nx + i
       faces[, k] <- v0 + c(0, 1, nx)
       faces[, k + 1] <- v0 + c(1, nx + 1, nx)
@@ -231,6 +231,9 @@ sample_points_manifold <- function(tricenter,
 #'
 #' features <- features_mesh(humface)
 features_mesh <- function(mesh) {
+  if (!requireNamespace("Rvcg", quietly = TRUE)) {
+    stop("The package Rvcg must be installed to compute mesh features.")
+  }
   # 1. Extract the vertices of the mesh
   vertices <- t(mesh$vb[1:3, ]) # N x 3
   faces <- t(mesh$it) # M x 3
@@ -412,7 +415,7 @@ manifold_forest <- function(Ntrees,
     )
   }
 
-  if (verbose) {
+  if (verbose && requireNamespace("progressr", quietly = TRUE)) {
     progressr::handlers(global = TRUE)
     on.exit(progressr::handlers(global = FALSE), add = TRUE)
     p <- progressr::progressor(along = seq_len(Ntrees))
@@ -590,7 +593,7 @@ add_colorbar3d <- function(center,
   z_rel <- seq(-0.5, 0.5, length.out = ncolors + 1)
 
   # Draw the coloured rectangles
-  for (i in 1:ncolors) {
+  for (i in seq_len(ncolors)) {
     p1 <- center + z_rel[i] * length * up - (width / 2) * right
     p2 <- center + z_rel[i] * length * up + (width / 2) * right
     p3 <- center + z_rel[i + 1] * length * up + (width / 2) * right

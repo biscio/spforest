@@ -33,5 +33,8 @@ forest <- spforest(
   mtry = 1,
   parallel = FALSE
 )
-# OOBppmscr(forest, covariates = spatstat.data::bei.extra)
+\donttest{
+# ppm fits are slow: OOB ppm score on the forest above
+OOBppmscr(forest, covariates = spatstat.data::bei.extra, parallel = FALSE)
+}
 }

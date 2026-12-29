@@ -152,7 +152,10 @@ OOBoptim <- function(X, listcovariates, params, ...) {
 #'   mtry = 1,
 #'   parallel = FALSE
 #' )
-#' # OOBppmscr(forest, covariates = spatstat.data::bei.extra)
+#' \donttest{
+#' # ppm fits are slow: OOB ppm score on the forest above
+#' OOBppmscr(forest, covariates = spatstat.data::bei.extra, parallel = FALSE)
+#' }
 OOBppmscr <- function(forest, covariates, parallel = TRUE) {
   if (is.null(forest$trees)) {
     stop("OOB scores require the individual trees of the forest: they are only available for covariate-based forests (see tesscovforest), not for tessellation-based ones (tessforest).")

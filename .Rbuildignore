@@ -10,3 +10,5 @@
 ^README\.qmd$
 ^README\.Rmd$
 ^README_files$
+^.*\.tar\.gz$
+^.*\.Rcheck$

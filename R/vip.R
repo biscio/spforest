@@ -33,7 +33,7 @@ importance <- function(forest, id_cov, viptype = 4) {
 
   vip_tree <- NULL
 
-  for (i in 1:length(forest$trees)) {
+  for (i in seq_along(forest$trees)) {
     if (viptype == 3) {
       # Impurity like the randomForest R package - page 6 of the help
 

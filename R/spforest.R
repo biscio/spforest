@@ -30,7 +30,7 @@
 #' independently with probability \code{p} (thinning).
 #' See \code{\link[spforest]{tesscovforest}} for details.
 #' Only used when \code{listcovariates} is not \code{NULL}.
-#' @param score A score to choose among "lcv", "lcv2", "ent", "star", "ise", "isecv".
+#' @param score A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".
 #' Only used when \code{listcovariates} is not \code{NULL}.
 #' @param threshold Minimum cell area required to attempt a split.
 #' Only used when \code{listcovariates} is not \code{NULL}.

@@ -111,7 +111,7 @@ tesstree <- function(X,
 #' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
 #' represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
 #' covariates are randomly chosen at each split.
-#' @param score A score to choose among "lcv", "lcv2", "ent", "star", "ise", "isecv".
+#' @param score A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".
 #' @param threshold Minimum threshold to allow to split cell.
 #' @param inforest Logical. Indicates if the function is run in a forest or not.
 #' @param valpts Optionally, the values of each covariate at the points of

@@ -60,7 +60,7 @@ independently with probability \code{p} (thinning).
 See \code{\link[spforest]{tesscovforest}} for details.
 Only used when \code{listcovariates} is not \code{NULL}.}
 
-\item{score}{A score to choose among "lcv", "lcv2", "ent", "star", "ise", "isecv".
+\item{score}{A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".
 Only used when \code{listcovariates} is not \code{NULL}.}
 
 \item{threshold}{Minimum cell area required to attempt a split.

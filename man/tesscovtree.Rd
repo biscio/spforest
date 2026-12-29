@@ -53,7 +53,7 @@ The minimum number of points allowed to try to split a cell.}
 represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
 covariates are randomly chosen at each split.}
 
-\item{score}{A score to choose among "lcv", "lcv2", "ent", "star", "ise", "isecv".}
+\item{score}{A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".}
 
 \item{threshold}{Minimum threshold to allow to split cell.}
 

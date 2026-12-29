@@ -26,7 +26,7 @@ tesscovtree_cpp(
 
 \item{area_window, areapixel, minpts, minvol, threshold}{Split and stopping parameters.}
 
-\item{score_id}{Integer 1..6: "lcv","lcv2","ent","star","ise","isecv".}
+\item{score_id}{Integer 1..5: "lcv","lcv2","ent","ise","isecv".}
 
 \item{rand_covar}{R function called with no arguments, returning the 0/1 vector of used covariates.}
 }

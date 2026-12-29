@@ -22,7 +22,7 @@
 #' @examples
 #' score.split(n1 = 5, n2 = 5, W1area = 5, W2area = 5)
 score.split <- function(n1, n2, W1area, W2area, score = "lcv") {
-  stopifnot(score %in% c("lcv", "lcv2", "ent", "star", "ise", "isecv"))
+  stopifnot(score %in% c("lcv", "lcv2", "ent", "ise", "isecv"))
 
   switch(score,
     # likelihood cross validation
@@ -62,7 +62,7 @@ score.split <- function(n1, n2, W1area, W2area, score = "lcv") {
 #' @examples
 #' score.pp(n0 = 5, W0area = 5)
 score.pp <- function(n0, W0area, score = "lcv") {
-  stopifnot(score %in% c("lcv", "lcv2", "ent", "star", "ise", "isecv"))
+  stopifnot(score %in% c("lcv", "lcv2", "ent", "ise", "isecv"))
 
   switch(score,
     # likelihood cross validation

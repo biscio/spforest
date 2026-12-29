@@ -90,10 +90,10 @@ tessforest <- function(X,
     imforest = Reduce("+", listim) / length(listim),
     trees = NULL,
     ntrees = length(listim),
-    pt_intree = rep(1, X$n),
+    pt_intree = replicate(length(listim), seq_len(X$n), simplify = FALSE),
     X = X,
     listcov = NULL,
-    p = NULL,
+    p = 0,
     mtry = NULL,
     tesselations = listtess
   )
@@ -129,7 +129,7 @@ tessforest <- function(X,
 #'   size as \code{X} with replacement; \code{p > 0} keeps each point of
 #'   \code{X} independently with probability \code{p} (thinning).
 #' @param score A score to choose among \code{"lcv"}, \code{"lcv2"},
-#'   \code{"ent"}, \code{"star"}, \code{"ise"}, \code{"isecv"}. See Details.
+#'   \code{"ent"}, \code{"ise"}, \code{"isecv"}. See Details.
 #' @param threshold A positive number. The minimum cell area required to attempt
 #'   a split. By default, the smallest pixel area in \code{listcovariates}
 #'   (see \code{\link{smallest_pixelarea}}).
@@ -190,8 +190,6 @@ tessforest <- function(X,
 #' \infty\,\mathbf{1}_{n_2=1}}
 #' \item \code{"ent"}, \eqn{\frac{n_1\log n_1}{|W_1|}\mathbf{1}_{n_1>1} +
 #' \frac{n_2\log n_2}{|W_2|} \mathbf{1}_{n_2>1}}
-#' \item \code{"star"}, \eqn{\left|\frac{n_1}{n_1+n_2} -
-#' \frac{|W_1|}{|W_1|+|W_2|}\right|}
 #' \item \code{"ise"}, \eqn{-\frac{n_1^2}{|W_1|} - \frac{n_2^2}{|W_2|}}
 #' \item \code{"isecv"}, \eqn{-\frac{n_1^2-2n_1}{|W_1|} -
 #' \frac{n_2^2-2n_2}{|W_2|}}
@@ -276,9 +274,9 @@ tesscovforest <- function(X,
     valmat <- do.call(cbind, valpts_all) # npoints(X) x ncov
   }
   area_window <- spatstat.geom::area(X$window)
-  score_id <- match(score, c("lcv", "lcv2", "ent", "star", "ise", "isecv"))
+  score_id <- match(score, c("lcv", "lcv2", "ent", "ise", "isecv"))
   if (is.na(score_id)) {
-    stop('score must be one of "lcv", "lcv2", "ent", "star", "ise", "isecv"')
+    stop('score must be one of "lcv", "lcv2", "ent", "ise", "isecv"')
   }
   # R callback giving the 0/1 used-covariate vector at each node; it uses
   # R's RNG, so the cpp = TRUE path consumes the same random stream (in the
@@ -293,6 +291,10 @@ tesscovforest <- function(X,
       if (mtry > 1) {
         stop("mtry is strictly larger than one.
            Decrease it or set randmtry to FALSE")
+      }
+      if (mtry <= 0) {
+        stop("mtry must be strictly positive when randmtry = TRUE.
+           Increase it or set randmtry to FALSE")
       }
       usedcov <- stats::rbinom(n = nbcov, size = 1, prob = mtry)
       while (sum(usedcov) == 0) {

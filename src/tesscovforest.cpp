@@ -37,8 +37,8 @@ static double median_no_na(std::vector<double>& v) {
   return (v[k1] + *std::min_element(v.begin() + k1 + 1, v.end())) / 2.0;
 }
 
-// score.pp() / score.split() of R/splitting_score.R, score 1..6 =
-// lcv, lcv2, ent, star, ise, isecv: same expressions, same order of operations.
+// score.pp() / score.split() of R/splitting_score.R, score 1..5 =
+// lcv, lcv2, ent, ise, isecv: same expressions, same order of operations.
 static double lcv_term(double n, double W) { // n * log((n-1)/W) if W > 0 & n > 1, else 0
   return (W > 0 && n > 1) ? n * std::log((n - 1) / W) : 0.0;
 }
@@ -46,8 +46,11 @@ static double score_pp_1(double n0, double W0, int score) {
   switch (score) {
     case 1: return lcv_term(n0, W0);                                    // lcv
     case 2: return (n0 > 1) ? n0 * std::log((n0 - 1) / W0) : -INFINITY; // lcv2
-    default: return 0.0;                                                // ent, star, ise, isecv
+    case 3: return (n0 >= 1) ? n0 * std::log(n0 / W0) : 0.0;            // ent
+    case 4: return -(n0 * n0) / W0;                                     // ise
+    case 5: return -(n0 * n0 - 2 * n0) / W0;                            // isecv
   }
+  return NA_REAL;
 }
 static double score_split_1(double n1, double n2, double W1, double W2, int score) {
   switch (score) {
@@ -56,9 +59,8 @@ static double score_split_1(double n1, double n2, double W1, double W2, int scor
                    ((n2 > 1) ? n2 * std::log((n2 - 1) / W2) : -INFINITY);
     case 3: return ((n1 >= 1) ? n1 * std::log(n1 / W1) : 0.0) +                     // ent
                    ((n2 >= 1) ? n2 * std::log(n2 / W2) : 0.0);
-    case 4: { double n = n1 + n2; return std::fabs(n1 / n - W1 / (W1 + W2)); }      // star
-    case 5: return -(n1 * n1) / W1 - (n2 * n2) / W2;                                 // ise
-    case 6: return -(n1 * n1 - 2 * n1) / W1 - (n2 * n2 - 2 * n2) / W2;               // isecv
+    case 4: return -(n1 * n1) / W1 - (n2 * n2) / W2;                                 // ise
+    case 5: return -(n1 * n1 - 2 * n1) / W1 - (n2 * n2 - 2 * n2) / W2;               // isecv
   }
   return NA_REAL;
 }
@@ -218,7 +220,7 @@ static Rcpp::List make_node(int nodeID, int left, int right, int nX, double area
 //' @param valmat NumericMatrix npoints(X) x ncov of covariate values at the points of X.
 //' @param ptintree IntegerVector: 1-based row indices into valmat (bootstrap sample or thinning mask).
 //' @param area_window,areapixel,minpts,minvol,threshold Split and stopping parameters.
-//' @param score_id Integer 1..6: "lcv","lcv2","ent","star","ise","isecv".
+//' @param score_id Integer 1..5: "lcv","lcv2","ent","ise","isecv".
 //' @param rand_covar R function called with no arguments, returning the 0/1 vector of used covariates.
 //' @return A list with `early`, `const`, `nodes` (node lists as in new_node) and `im` (length-npix tree intensity image).
 //' @keywords internal

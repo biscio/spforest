@@ -50,7 +50,7 @@ size as \code{X} with replacement; \code{p > 0} keeps each point of
 \code{X} independently with probability \code{p} (thinning).}
 
 \item{score}{A score to choose among \code{"lcv"}, \code{"lcv2"},
-\code{"ent"}, \code{"star"}, \code{"ise"}, \code{"isecv"}. See Details.}
+\code{"ent"}, \code{"ise"}, \code{"isecv"}. See Details.}
 
 \item{threshold}{A positive number. The minimum cell area required to attempt
 a split. By default, the smallest pixel area in \code{listcovariates}
@@ -125,8 +125,6 @@ region \eqn{W}. The available split scores are:
 \infty\,\mathbf{1}_{n_2=1}}
 \item \code{"ent"}, \eqn{\frac{n_1\log n_1}{|W_1|}\mathbf{1}_{n_1>1} +
 \frac{n_2\log n_2}{|W_2|} \mathbf{1}_{n_2>1}}
-\item \code{"star"}, \eqn{\left|\frac{n_1}{n_1+n_2} -
-\frac{|W_1|}{|W_1|+|W_2|}\right|}
 \item \code{"ise"}, \eqn{-\frac{n_1^2}{|W_1|} - \frac{n_2^2}{|W_2|}}
 \item \code{"isecv"}, \eqn{-\frac{n_1^2-2n_1}{|W_1|} -
 \frac{n_2^2-2n_2}{|W_2|}}

@@ -11,7 +11,7 @@
 #' @param valmat NumericMatrix npoints(X) x ncov of covariate values at the points of X.
 #' @param ptintree IntegerVector: 1-based row indices into valmat (bootstrap sample or thinning mask).
 #' @param area_window,areapixel,minpts,minvol,threshold Split and stopping parameters.
-#' @param score_id Integer 1..6: "lcv","lcv2","ent","star","ise","isecv".
+#' @param score_id Integer 1..5: "lcv","lcv2","ent","ise","isecv".
 #' @param rand_covar R function called with no arguments, returning the 0/1 vector of used covariates.
 #' @return A list with `early`, `const`, `nodes` (node lists as in new_node) and `im` (length-npix tree intensity image).
 #' @keywords internal

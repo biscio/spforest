@@ -6,7 +6,7 @@
 #' @param usecovariates  Vector of 0 and 1 values indicating which covariates
 #' to choose
 #' @param areapixel The pixel area used in each covariates.
-#' @param score A score to choose among "lcv", "lcv2", "ent", "star", "ise", "isecv".
+#' @param score A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".
 #' @param threshold Minimum threshold to allow to split cell.
 #'
 #' @return A list with components \code{split_var} (index of the covariate
@@ -124,7 +124,7 @@ splitcell <- function(X,
 #' @param pts A list of integer vectors, one per covariate: live point indices.
 #' @param usecovariates Vector of 0 and 1 indicating which covariates to use.
 #' @param areapixel The pixel area used in each covariate.
-#' @param score A score to choose among "lcv", "lcv2", "ent", "star", "ise", "isecv".
+#' @param score A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".
 #' @param threshold Minimum threshold to allow to split cell.
 #'
 #' @return Either a character string (why the cell cannot be split), or a list

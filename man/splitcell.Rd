@@ -26,7 +26,7 @@ to choose}
 
 \item{areapixel}{The pixel area used in each covariates.}
 
-\item{score}{A score to choose among "lcv", "lcv2", "ent", "star", "ise", "isecv".}
+\item{score}{A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".}
 
 \item{threshold}{Minimum threshold to allow to split cell.}
 }

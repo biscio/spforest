@@ -105,8 +105,8 @@
 #' forestwithoutcov <- spforest(
 #'   X = spatstat.data::bei,
 #'   gamma = 50,
-#'   dimyx = c(101, 201),
-#'   Ntree = 100,
+#'   dimyx = c(51,  01),
+#'   Ntree = 50,
 #'   parallel = FALSE
 #' )
 #' plot(forestwithoutcov)

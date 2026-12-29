@@ -43,19 +43,27 @@ a i-th covariate in \code{listcovariates} at the points of \code{X}.}
 covariates must be given as im object from the package spatstat.}
 
 \item{minpts}{A positive integer.
-The minimum number of points allowed to try to split a cell.}
+The minimum number of points required in a cell to attempt a split.
+Cells with \code{minpts} points or fewer are not split.}
 
-\item{minvol}{A positive integer.}
+\item{minvol}{A positive number. The minimum area required in a cell to
+attempt a split. Cells with area \code{minvol} or smaller are not split.
+The default \code{-1} disables this criterion.}
 
-\item{mtry}{Probability of choosing a covariate.}
+\item{mtry}{Controls how many covariates are considered at each split.
+If \code{randmtry = TRUE}, a probability in \eqn{(0, 1)} that each covariate
+is independently selected. If \code{randmtry = FALSE}, a positive integer
+giving the number of covariates randomly chosen at each split.}
 
-\item{randmtry}{Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
-represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
-covariates are randomly chosen at each split.}
+\item{randmtry}{Logical. If \code{TRUE}, \code{mtry} is interpreted as a
+probability (see above). If \code{FALSE}, \code{mtry} is interpreted as a
+count of covariates.}
 
 \item{score}{A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".}
 
-\item{threshold}{Minimum threshold to allow to split cell.}
+\item{threshold}{A positive number. The minimum area required for \strong{each
+child cell} of a split for the split to be considered valid. Splits
+producing a child smaller than \code{threshold} are rejected.}
 
 \item{inforest}{Logical. Indicates if the function is run in a forest or not.}
 
@@ -83,9 +91,11 @@ build from covariates. The covariates need to be
 input in a vectorised form in \code{vecval}.
 
 The tessellation is built iteratively, starting from
-full window of \code{X} as the first cell, until there is less
-than \code{minpts} points in a cell or
-the area of the cell is less than \code{threshold}.
+the full window of \code{X} as the first cell. A cell is no longer split
+when it contains \code{minpts} points or fewer, or when its area is smaller
+than \code{minvol}. Additionally, a split is
+only accepted if both child cells have area strictly greater than
+\code{threshold}.
 
 At each step, we look to split the cell
 according to the sub and sup level sets of
@@ -93,8 +103,7 @@ the vectorised covariate in \code{vecval}.
 We choose among them the split that
 gives the maximal score, given by \code{score}.
 Moreover, at each step, only a random subset of
-covariates, each selected with probability \code{mtry},
-is used.
+covariates is used, controlled by \code{mtry} and \code{randmtry}.
 
 The arguments \code{dimcov}, \code{covrangex} and \code{covrangey},
 are passed to \code{\link[spatstat.geom]{im}} to return

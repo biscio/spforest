@@ -27,7 +27,7 @@ to \code{\link[spatstat.geom]{as.im}}.}
 
 \item{test.connected}{Logical. If \code{TRUE},
 \code{\link[spatstat.geom]{connected}} is applied to the tessellation to split tiles
-in different connected components. It is only useful if the windows of
+in different connected components. It is only useful if the window of
 observation of \code{X} is not convex.}
 
 \item{verbose}{If \code{TRUE}, display a progress bar.}

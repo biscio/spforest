@@ -17,14 +17,17 @@ to \code{\link[spatstat.geom]{as.im}}.}
 
 \item{test.connected}{Logical. If \code{TRUE},
 \code{\link[spatstat.geom]{connected}} is applied to the tessellation to split tiles
-in different connected components. It is only useful if the windows of
+in different connected components. It is only useful if the window of
 observation of \code{X} is not convex.}
 }
 \value{
 A list with two elements: \code{intensityim}, a pixel image of class
 \code{\link[spatstat.geom]{im.object}} giving the estimated intensity, and
 \code{intensitytess}, the \code{\link[spatstat.geom]{tess}} object of the
-tessellation used to compute it.
+tessellation intersected with the window of \code{X}. When
+\code{test.connected = TRUE}, \code{intensitytess} is the tessellation
+\emph{before} \code{\link[spatstat.geom]{connected}} is applied, while
+\code{intensityim} is computed from the connected-components tessellation.
 }
 \description{
 Spatial Intensity tree function without covariate

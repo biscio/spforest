@@ -22,7 +22,7 @@ merge them into one \code{\link{spforest}[spforest.object]}.
 }
 \details{
 The function merges two \code{\link{spforest}[spforest.object]} by concatenating
-their entires \code{trees}, \code{pt_intree} and
+their entries \code{trees}, \code{pt_intree} and
 averaging their intensity estimates given by their entries \code{imforest}.
 If any of the entries \code{p}, \code{mtry}, \code{listcov} or \code{X} is different,
 the function returns an error.

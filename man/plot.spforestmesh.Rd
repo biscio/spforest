@@ -23,7 +23,10 @@
 Plot a \code{\link{spforest.object}}.
 }
 \details{
-details
+The mesh of \code{x} is drawn in an RGL window, with each triangle
+coloured according to its estimated intensity (\code{tridensity}), using
+\code{\link{plot_manifold_intensity}}. When \code{log = TRUE}, the log of
+\code{x + offset} is plotted instead of \code{x}.
 }
 \examples{
 res <- pptomesh(X=spatstat.data::bei,

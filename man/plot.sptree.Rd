@@ -7,7 +7,7 @@
 \method{plot}{sptree}(x, ..., main = "Spatial Intensity Tree")
 }
 \arguments{
-\item{x}{A spatial intensity tree return by tesstree function}
+\item{x}{A spatial intensity tree returned by \code{\link{tesstree}}}
 
 \item{...}{additional arguments}
 

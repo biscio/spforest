@@ -15,7 +15,9 @@ by tesscovtree of tesstree functions}
 \item{...}{Additional argument}
 }
 \value{
-A number .....
+A numeric vector with the estimated intensity at the locations of
+\code{newdata} (the values of the pixel image \code{object$im} at those
+locations).
 }
 \description{
 Tree prediction

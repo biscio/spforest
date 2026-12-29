@@ -7,7 +7,7 @@
 \method{print}{spforest}(x, ...)
 }
 \arguments{
-\item{x}{A spatial intensity forest return by spforest function}
+\item{x}{A spatial intensity forest returned by \code{\link[spforest]{spforest}}}
 
 \item{...}{Additional arguments}
 }

@@ -136,14 +136,14 @@ forestwithcov <- spforest(
   parallel = FALSE
 )
 plot(forestwithcov)
-forestwithtoutcov <- spforest(
+forestwithoutcov <- spforest(
   X = spatstat.data::bei,
   gamma = 50,
   dimyx = c(101, 201),
   Ntree = 100,
   parallel = FALSE
 )
-plot(forestwithtoutcov)
+plot(forestwithoutcov)
 \dontrun{
 # Manifold forest (requires rgl, Rvcg, RANN)
 res <- pptomesh(
@@ -153,6 +153,11 @@ res <- pptomesh(
 forestonmesh <- spforest(X = res, Ntree = 10)
 plot(forestonmesh)
 }
+}
+\references{
+Biscio, C. and Lavancier, F. (2025). Nonparametric intensity
+estimation of spatial point processes by random forests.
+arXiv:2511.09307. \url{https://arxiv.org/abs/2511.09307}
 }
 \seealso{
 \code{\link{tessforest}}, \code{\link{tesscovforest}},

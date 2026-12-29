@@ -15,7 +15,8 @@ by tesscovtree of tesstree functions}
 \item{...}{Additional argument}
 }
 \value{
-A number .....
+A numeric vector with the predicted intensity at each location of
+\code{newdata}.
 }
 \description{
 Tree prediction for importance

@@ -25,7 +25,7 @@ Find best OOB parameter combination
 }
 \details{
 A spatial random forest is generated from the combinations of all the
-arguments given in params. If Ntree is not given, it is set to 50 by defaults.
+arguments given in params. If Ntree is not given, it is set to 50 by default.
 The arguments ... are passed to the function \code{\link{spforest}}.
 }
 \examples{

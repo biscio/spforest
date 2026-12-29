@@ -21,7 +21,10 @@ in different connected components. It is only useful if the windows of
 observation of \code{X} is not convex.}
 }
 \value{
-A pixel image, object of class \code{\link[spatstat.geom]{im.object}}.
+A list with two elements: \code{intensityim}, a pixel image of class
+\code{\link[spatstat.geom]{im.object}} giving the estimated intensity, and
+\code{intensitytess}, the \code{\link[spatstat.geom]{tess}} object of the
+tessellation used to compute it.
 }
 \description{
 Spatial Intensity tree function without covariate

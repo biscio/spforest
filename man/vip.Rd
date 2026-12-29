@@ -9,8 +9,8 @@ vip(forest, viptype = 4, treesdetails = FALSE)
 \arguments{
 \item{forest}{A spforest object}
 
-\item{viptype}{Always set to 4. Argument passed to
-\code{\link[spforest]{importance}}.}
+\item{viptype}{An integer in \{1,2,3,4\} selecting the importance measure,
+passed to \code{\link[spforest]{importance}}.}
 
 \item{treesdetails}{Logical. If TRUE, returns a matrix where each column
 contains the importance of a variable for each tree. Otherwise, returns

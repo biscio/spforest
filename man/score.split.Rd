@@ -24,7 +24,9 @@ A numeric number
 It is used to compute the score.
 }
 \details{
-Provide a lot of info blabla
+The score of a split is the sum of the scores of the two children,
+computed from the number of points \code{n1}, \code{n2} and the areas
+\code{W1area}, \code{W2area} of the children.
 }
 \examples{
 score.split(n1 = 5, n2 = 5, W1area = 5, W2area = 5)

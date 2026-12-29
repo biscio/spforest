@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils.R
 \name{gamma_choice}
 \alias{gamma_choice}
-\title{Tesselation intensityy by rule of thumb}
+\title{Tessellation intensity by rule of thumb}
 \usage{
 gamma_choice(X)
 }
@@ -14,7 +14,7 @@ as a \code{\link[spatstat.geom]{ppp.object}}.}
 A number.
 }
 \description{
-Tesselation intensityy by rule of thumb
+Tessellation intensity by rule of thumb
 }
 \examples{
 gamma_choice(spatstat.random::rpoispp(100))

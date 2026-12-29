@@ -16,7 +16,6 @@ right_daughter, split_var, split_val, whystop}.
 \item \code{X}, the point pattern used to estimate the tree.
 \item{namecov}, the name of the covariates used in
 \code{listcovariates}.
-\item{namelist}, TODO.
 \item \code{listcov}, the list of covariates used.
 \item \code{im}, a pixel image, as \code{\link[spatstat.geom]{im.object}},
 representing the estimated intensity.

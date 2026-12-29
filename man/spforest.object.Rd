@@ -33,6 +33,9 @@ controlling the thinning process applied to \code{X}
 before computing a tree intensity estimator.
 \item \code{mtry}, the argument \code{mtry}
 of \code{\link[spforest]{spforest}}.
+\item \code{tesselations}, only present for tessellation-based forests
+(\code{listcov = NULL}): the list of the tessellations used to grow
+each tree.
 }
 The class \code{spforest.object} has methods
 \code{\link[spforest]{print.spforest}},  \code{\link[spforest]{plot.spforest}}

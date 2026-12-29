@@ -7,7 +7,7 @@
 \method{plot}{spforest}(x, ..., main = "Spatial Intensity Forest")
 }
 \arguments{
-\item{x}{A spatial intensity tree return by spforest function}
+\item{x}{A spatial intensity forest returned by \code{\link[spforest]{spforest}}}
 
 \item{...}{additional arguments}
 

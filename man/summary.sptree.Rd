@@ -7,7 +7,7 @@
 \method{summary}{sptree}(object, fulltree = F, ...)
 }
 \arguments{
-\item{object}{A spatial intensity tree return by tesstree function}
+\item{object}{A spatial intensity tree returned by \code{\link{tesstree}}}
 
 \item{fulltree}{Should we print all the column of the matrix?}
 

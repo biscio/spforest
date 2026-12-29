@@ -276,11 +276,13 @@ Rcpp::List tesscovtree_cpp(Rcpp::NumericMatrix vecmat,
     "All split scores are -Inf, cell too small"
   };
 
-  // Early return, as in tesscovtree()
+  // Early return, as in tesscovtree(): the root keeps the new_node()
+  // defaults (already_split FALSE, whystop NULL, logical NA scores/daughters)
+  // with only status set to 0.
   if (area_window <= threshold || nX <= minpts) {
     Rcpp::List nodes = Rcpp::List::create(make_node(
       1, true, NA_INTEGER, NA_INTEGER, nX, area_window, NA_INTEGER, NA_REAL, 0.0,
-      root.intensity_pred, true, R_NilValue, NA_REAL, NA_REAL));
+      root.intensity_pred, false, R_NilValue, NA_REAL, NA_REAL));
     return Rcpp::List::create(Rcpp::Named("early") = true,
                               Rcpp::Named("const") = root.intensity_pred,
                               Rcpp::Named("nodes") = nodes,

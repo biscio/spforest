@@ -350,18 +350,13 @@ tesscovforest <- function(X,
         rand_covar = rand_covar_fun
       )
       if (res$early) {
-        root <- new_node(
-          nodeID = 1,
-          nodeCov = NULL,
-          nodeValpts = NULL,
-          nX = length(ptidx),
-          areaX = area_window,
-          intensity_pred = res$const
-        )
-        root$status <- 0
+        # res$nodes is the early-stopped root built by the C++ code, with
+        # the same fields and types as the R path (new_node() defaults with
+        # nodeCov/nodeValpts stripped and status 0); the tree structure
+        # matches the inforest = TRUE output of tesscovtree().
         tree <- list(
-          tree = list(root),
-          X = if (p == 0) X[ptintree] else X[ptintree == 1],
+          tree = res$nodes,
+          X = NULL,
           namecov = names(listcovariates),
           im = spatstat.geom::as.im(res$const, W = X$window)
         )

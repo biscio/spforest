@@ -235,15 +235,27 @@ tesscovtree <- function(X,
   if (spatstat.geom::area.owin(X$window) <= threshold |
     spatstat.geom::npoints(X) <= minpts) {
     root$status <- 0
+    # Strip the cell index lists and branch on inforest exactly like the
+    # growth path below, so an early-stopped tree has the same structure
+    # (and field types) as a grown one.
+    root$nodeCov <- NULL
+    root$nodeValpts <- NULL
+    if (inforest) {
+      output <- list(
+        tree = list(root),
+        X = NULL,
+        namecov = names(listcovariates),
+        im = spatstat.geom::as.im(root$intensity_pred, W = X$window)
+      )
+    } else {
       output <- list(
         tree = list(root),
         X = X,
         namecov = names(listcovariates),
         listcov = listcovariates,
-        im = spatstat.geom::as.im(spatstat.geom::npoints(X) / spatstat.geom::area(X$window),
-        W = X$window
-        )
+        im = spatstat.geom::as.im(root$intensity_pred, W = X$window)
       )
+    }
     class(output) <- "sptree"
     return(output)
   }

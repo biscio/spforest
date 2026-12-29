@@ -43,6 +43,19 @@ for (t in seq_along(d_r$trees)) {
   expect_identical(d_c$trees[[t]]$tree, d_r$trees[[t]]$tree)
 }
 
+# Early-stopped trees (minpts above npoints(X), so the root is never split):
+# the whole sptree objects are identical to the R path, same snapshot/restore
+# of the RNG state as above
+be <- modifyList(benchbei, list(Ntree = 2, minpts = 10000))
+rng_state <- get(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+e_r <- do.call(tesscovforest, be)
+assign(".Random.seed", rng_state, envir = .GlobalEnv)
+e_c <- do.call(tesscovforest, modifyList(be, list(cpp = TRUE)))
+expect_identical(e_c$imforest, e_r$imforest)
+for (t in seq_along(e_r$trees)) {
+  expect_identical(e_c$trees[[t]], e_r$trees[[t]])
+}
+
 # # Grid over seeds, mtry, minvol and p: cpp = TRUE must give the same imforest
 # # as the R path for every combination (Ntree kept small to bound the runtime)
 # grid_seeds <- sample.int(5000, size = 3)

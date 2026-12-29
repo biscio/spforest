@@ -13,7 +13,7 @@
 #' in the list of covariates of \code{forest}, for each tree.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -63,20 +63,23 @@ importance <- function(forest, id_cov, viptype = 4) {
       vip_tree[[i]] <- sum(splitdcr[splitvar == id_cov], na.rm = TRUE)
     }
 
+    if (viptype %in% c(3, 4)) {
+      next
+    }
+
+    OOBpts <- oob_points(forest, i)
+    if (length(OOBpts) == 0) {
+      vip_tree[[i]] <- NA_real_
+      warning(sprintf("Tree %d has no out-of-bag points; its importance is NA.", i))
+      next
+    }
+    Xout <- X[OOBpts]
 
     # Shuffle the chosen covariate value
     dimmat <- Z$dim
     Z$v <- matrix(Z$v[sample.int(length(Z$v))],
       ncol = dimmat[2]
     )
-
-    # OOB sample
-    OOBpts <- oob_points(forest, i)
-    if (length(OOBpts) == 0) {
-      warning("Some out of bag sample were empty")
-      return(0)
-    }
-    Xout <- X[OOBpts]
 
     listZ_shuf <- forest$listcov
     listZ_shuf[[id_cov]] <- Z
@@ -136,7 +139,7 @@ importance <- function(forest, id_cov, viptype = 4) {
 #' \code{forest} as returned by \code{\link[spforest]{importance}}.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -202,7 +205,7 @@ vip <- function(forest, viptype = 4, treesdetails = FALSE) {
 #' @return Variable importance plot
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -267,7 +270,7 @@ vipplot <- function(x,
 #'   boxplot statistics.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,

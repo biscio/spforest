@@ -45,11 +45,12 @@ explaining why the cell cannot be split.
 Splitting cell
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 listcovariates <- spforest::beisoilres
 X <- spatstat.data::bei
 valpts <- lapply(listcovariates,
   FUN = function(i) {
-    i[X]
+    i[X, drop = FALSE]
   }
 )
 vecval <- lapply(spforest::beisoilres, FUN = function(i) {
@@ -69,4 +70,5 @@ A <- splitcell(
   areapixel = areapixel,
   threshold = 100
 )
+\dontshow{\}) # examplesIf}
 }

@@ -1,3 +1,7 @@
+if (!requireNamespace("spatstat.data", quietly = TRUE)) {
+  exit_file("spatstat.data is required for these tests")
+}
+
 # Test spforest call tesscovforest ----
 
 expect_silent(

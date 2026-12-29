@@ -28,6 +28,7 @@ If any of the entries \code{p}, \code{mtry}, \code{listcov} or \code{X} is diffe
 the function returns an error.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 forest1 <- spforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
@@ -45,4 +46,5 @@ forest2 <- spforest(
   parallel = FALSE
 )
 merge(forest1, forest2)
+\dontshow{\}) # examplesIf}
 }

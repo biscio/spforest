@@ -32,7 +32,7 @@ oob_points <- function(forest, i) {
 #' @return A number.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -90,7 +90,7 @@ OOBscr <- function(forest) {
 #'   OOB column.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' X <- spatstat.data::bei
 #' listcovariates <- spatstat.data::bei.extra
 #' params <- list(mtry = c(1, 2), minpts = c(200, 300, 500), minvol = 50000, Ntree = 10)
@@ -143,7 +143,7 @@ OOBoptim <- function(X, listcovariates, params, ...) {
 #' @return A number
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -168,6 +168,9 @@ OOBppmscr <- function(forest, covariates, parallel = TRUE) {
       OOBval <- rep(NA, X$n)
 
       OOBpts <- oob_points(forest, i)
+      if (length(OOBpts) == 0L || length(OOBpts) == X$n) {
+        return(OOBval)
+      }
 
       # OOB sample
       Xout <- X[OOBpts]
@@ -182,7 +185,6 @@ OOBppmscr <- function(forest, covariates, parallel = TRUE) {
     parallel = parallel
   )
 
-  # Return the average error of all the trees
-  output <- sum(log(rowMeans(do.call(cbind, OOBppm), na.rm = TRUE)), na.rm = TRUE)
-  return(output)
+  logterm <- log(rowMeans(do.call(cbind, OOBppm), na.rm = TRUE))
+  if (all(is.na(logterm))) NA else sum(logterm, na.rm = TRUE)
 }

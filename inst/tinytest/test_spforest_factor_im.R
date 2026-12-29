@@ -1,3 +1,7 @@
+if (!requireNamespace("spatstat.data", quietly = TRUE)) {
+  exit_file("spatstat.data is required for these tests")
+}
+
 expect_silent(
   convertedim <- imfcttoreal(
     Z = cut(beisoilres[[1]],
@@ -38,3 +42,18 @@ expect_silent(
     parallel = FALSE
   )
 )
+
+Zchar <- spatstat.geom::as.im(
+  matrix(factor(letters[1:9]), nrow = 3),
+  W = spatstat.geom::square(1)
+)
+Xchar <- spatstat.geom::ppp(
+  c(0.2, 0.8), c(0.2, 0.8),
+  window = spatstat.geom::square(1)
+)
+expect_equal(Zchar$type, "character")
+expect_silent(convertedchar <- imfcttoreal(Zchar, Xchar))
+expect_equal(convertedchar$type, "real")
+expect_true(is.numeric(convertedchar$v))
+expect_equal(dim(convertedchar$v), dim(Zchar$v))
+expect_true(all(is.finite(convertedchar$v)))

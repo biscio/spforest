@@ -19,6 +19,7 @@ the number of points, number of covariates, and number of trees used.
 Printing spatial intensity forest
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 forest <- spforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
@@ -28,4 +29,5 @@ forest <- spforest(
   parallel = FALSE
 )
 print(forest)
+\dontshow{\}) # examplesIf}
 }

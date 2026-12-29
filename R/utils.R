@@ -3,13 +3,14 @@
 #' @importFrom grDevices colorRamp colorRampPalette rgb
 #' @importFrom methods is
 #' @importFrom stats IQR runif sd setNames
-#' @importFrom utils getFromNamespace
-#' @param x an im object
+#' @param x A list of pixel images of class \code{\link[spatstat.geom]{im.object}},
+#'   or \code{NULL}.
 #'
-#' @return A number.
+#' @return The smallest pixel area among the images, or \code{NULL} if
+#'   \code{x} is \code{NULL}.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' smallest_pixelarea(spatstat.data::bei.extra)
 smallest_pixelarea <- function(x) {
   if (is.null(x)) {
@@ -59,11 +60,31 @@ area_choice <- function(X) {
 }
 
 
+check_mtry <- function(mtry, nbcov, randmtry) {
+  if (length(randmtry) != 1L || !is.logical(randmtry) || is.na(randmtry)) {
+    stop("randmtry must be TRUE or FALSE.")
+  }
+  if (length(mtry) != 1L || !is.numeric(mtry) || is.na(mtry) || !is.finite(mtry)) {
+    stop("mtry must be a single finite number.")
+  }
+  if (nbcov < 1L) {
+    stop("At least one covariate is required.")
+  }
+  if (randmtry) {
+    if (mtry <= 0 || mtry > 1) {
+      stop("mtry must be in (0, 1] when randmtry = TRUE.")
+    }
+  } else if (mtry < 1 || mtry > nbcov || mtry != floor(mtry)) {
+    stop("mtry must be a whole number between 1 and the number of covariates.")
+  }
+  invisible(TRUE)
+}
+
 #' Randomise input for tree
 #'
 #' @param listcovariates list of covariates used
 #' @param mtry Probability of choosing a covariate.
-#' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
+#' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be in (0, 1] and
 #' represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
 #' covariates are randomly chosen at each split.
 #'
@@ -76,36 +97,24 @@ area_choice <- function(X) {
 #'   mtry = 3
 #' )
 rand_covar <- function(listcovariates, mtry = 1, randmtry = FALSE) {
-  nbcov <- 0
+  nbcov <- length(listcovariates)
+  check_mtry(mtry, nbcov, randmtry)
 
   if (randmtry) {
-    if (mtry > 1) {
-      stop("mtry is strictly larger than one.
-           Decrease it or set randmtry to FALSE")
-    }
-    if (mtry <= 0) {
-      stop("mtry must be strictly positive when randmtry = TRUE.
-           Increase it or set randmtry to FALSE")
-    }
-    while (nbcov == 0) {
+    nselected <- 0
+    while (nselected == 0) {
       usedcov <- stats::rbinom(
-        n = length(listcovariates),
+        n = nbcov,
         size = 1,
         prob = mtry
       )
-      nbcov <- sum(usedcov)
+      nselected <- sum(usedcov)
     }
   } else {
-    if (mtry > length(listcovariates)) {
-      stop("mtry is larger than the number of covariates.")
-    }
-    if (mtry < 1) {
-      stop("mtry is strictly smaller than one. Increase it or set randmtry to TRUE")
-    }
     usedcov <- sample(
       c(
         rep(1, mtry),
-        rep(0, length(listcovariates) - mtry)
+        rep(0, nbcov - mtry)
       ),
       replace = FALSE
     )
@@ -131,7 +140,7 @@ rand_covar <- function(listcovariates, mtry = 1, randmtry = FALSE) {
 #'   \code{newdata}.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
 #'   c(spatstat.geom::as.matrix.im(i))
 #' })
@@ -164,7 +173,7 @@ predicttree <- function(object, newdata, ...) {
   }
 
   valsplits <- lapply(object$listcov, FUN = function(j) {
-    j[X]
+    j[X, drop = FALSE]
   })
 
   trees <- lapply(object$tree, FUN = function(i) {
@@ -181,7 +190,8 @@ predicttree <- function(object, newdata, ...) {
   vapply(seq_len(spatstat.geom::npoints(X)), function(i) {
     node <- trees[[1]]
     while (node[1] == 1) {
-      child <- if (valsplits[[node[2]]][i] < node[3]) node[5] else node[6]
+      value <- valsplits[[node[2]]][i]
+      child <- if (!is.na(value) && value < node[3]) node[5] else node[6]
       node <- trees[[child]]
     }
     node[4]
@@ -198,8 +208,9 @@ predicttree <- function(object, newdata, ...) {
 #' @param idleft Integer vector of left-daughter IDs, one per node.
 #' @param idright Integer vector of right-daughter IDs, one per node.
 #'
-#' @returns Integer vector of parent IDs, same length as \code{ID}, with
-#'   \code{NULL} where no unique parent exists.
+#' @returns An integer vector of parent IDs when every element of \code{ID}
+#'   has exactly one parent. Otherwise, a list of the same length as \code{ID}
+#'   containing parent IDs and \code{NULL} for elements without a unique parent.
 #' @keywords internal
 findparent <- function(ID, idleft, idright) {
   sapply(ID, FUN = function(i) {
@@ -220,25 +231,27 @@ findparent <- function(ID, idleft, idright) {
 
 #' Convert factor image to real image
 #'
-#' Convert a factor-valued image (\code{\link{im.object}}) to a
-#' real-valued image by replacing each factor level
+#' Convert a categorical image (\code{\link[spatstat.geom]{im.object}}) to a
+#' real-valued image by replacing each category level
 #' with the corresponding intensity value computed from the point pattern X.
 #'
-#' @param Z A pixel image (\code{\link{im.object}}) of type "factor".
+#' @param Z A pixel image (\code{\link[spatstat.geom]{im.object}}) of type
+#'   "factor" or "character".
 #' @param X The point pattern from which to compute intensity values.
 #'
-#' @returns A real-valued pixel image. If the image is not factor-valued,
-#' meaning that Z$type is not "factor", then the same image is returned.
+#' @returns A real-valued pixel image. If the image is not categorical,
+#'   meaning that Z$type is neither "factor" nor "character", then the same
+#'   image is returned.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' Z <- beisoilres[[1]]
 #' X <- spatstat.data::bei
 #' Y <- cut(Z, quantile(Z), include.lowest = TRUE)
 #' plot(Y)
 #' imfcttoreal(Z = Y, X = X)
 imfcttoreal <- function(Z, X) {
-  if (Z$type != "real") {
+  if (Z$type %in% c("factor", "character")) {
     newval <- sapply(
       spatstat.geom::split.ppp(x = X, f = Z, include.lowest = TRUE),
       FUN = function(i) {
@@ -280,11 +293,20 @@ as_ppp_newdata <- function(newdata, object) {
   if (spatstat.geom::is.ppp(newdata)) {
     return(if (newdata$n == 0) NULL else newdata)
   }
-  if (is.vector(newdata)) {
+  if (is.numeric(newdata) && is.null(dim(newdata))) {
+    if (length(newdata) != 2L || any(!is.finite(newdata))) {
+      stop("newdata must be a finite numeric vector of length 2.")
+    }
     return(spatstat.geom::ppp(newdata[1], newdata[2], window = object$X$window))
   }
   if (is.matrix(newdata)) {
+    if (!is.numeric(newdata) || ncol(newdata) != 2L || any(!is.finite(newdata))) {
+      stop("newdata must be a finite numeric matrix with two columns.")
+    }
+    if (nrow(newdata) == 0L) {
+      return(NULL)
+    }
     return(spatstat.geom::ppp(newdata[, 1], newdata[, 2], window = object$X$window))
   }
-  stop("newdata must be a vector, a matrix or a ppp object")
+  stop("newdata must be NULL, a numeric vector, a numeric matrix or a ppp object")
 }

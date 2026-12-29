@@ -28,6 +28,14 @@ grid:
 \item{pH}{Soil pH.}
 }
 }
+\source{
+Soil Maps of Barro Colorado Island 50 ha Plot, ForestGEO,
+\url{https://forestgeo.si.edu/sites/neotropics/barro-colorado-island/bci-maps/bci-soil-maps}.
+Data collected and analysed by Jim Dalling, Robert John, Kyle Harms,
+Robert Stallard and Joe Yavitt. Funding: NSF DEB021104, 021115, 0212284,
+0212818 and OISE 0314581; STRI Soils Initiative and CTFS. Field
+assistance: Paolo Segre and Juan Di Trani.
+}
 \usage{
 beisoil
 }
@@ -35,7 +43,7 @@ beisoil
 Raw soil covariates for the Barro Colorado Island (BCI) plot,
 companion to the \code{bei} point pattern of the 'spatstat.data' package.
 The soil concentrations come from the BCI soil maps
-(\url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}).
+(\url{https://forestgeo.si.edu/sites/neotropics/barro-colorado-island/bci-maps/bci-soil-maps}).
 Obtained with the following code:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{library(spatstat.data)
@@ -52,5 +60,13 @@ names(beisoil) <- c(
 )
 save(beisoil, file = "data/beisoil.rda", compress = "xz")
 }\if{html}{\out{</div>}}
+}
+\references{
+John, R., Dalling, J.W., Harms, K.E., Yavitt, J.B.,
+Stallard, R.F., Mirabello, M., Hubbell, S.P., Valencia, R., Navarrete, H.,
+Vallejo, M. and Foster, R.B. (2007). Soil nutrients influence spatial
+distributions of tropical tree species. Proceedings of the National
+Academy of Sciences 104(3), 864-869.
+\doi{10.1073/pnas.0604666104}.
 }
 \keyword{datasets}

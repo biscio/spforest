@@ -32,7 +32,7 @@ new_spforestmesh <- function(tridensity, mesh, pp) {
 #' a matrix of 3D coordinates of the points projected onto the mesh.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE)
 #' res <- pptomesh(
 #'   X = spatstat.data::bei,
 #'   elev = spatstat.data::bei.extra$elev
@@ -136,7 +136,7 @@ sample_faces_barycentric <- function(vertices, faces, n, prob = NULL) {
 #' @returns A list with two elements: \code{mesh}, the input mesh, and \code{pp}.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE)
 #' res <- pptomesh(
 #'   X = spatstat.data::bei,
 #'   elev = spatstat.data::bei.extra$elev
@@ -178,11 +178,14 @@ dummypponmesh <- function(mesh,
 #' @param n Number of points to sample
 #' @param weights Logical, whether to use weights for sampling
 #' @param dimweight Dimension on which the weights are applied to (1 for x, 2 for y, 3 for z)
+#' @param triarea Optional numeric vector of triangle areas, one per face. When
+#'   supplied with \code{weights = TRUE}, these areas are used as sampling weights
+#'   instead of the coordinate-based weights.
 #'
 #' @returns A matrix of sampled 3D points of size n x 3.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("Rvcg", quietly = TRUE)
 #' library(Rvcg)
 #' data("humface")
 #'
@@ -202,15 +205,23 @@ sample_points_manifold <- function(tricenter,
                                    faces,
                                    n,
                                    weights = TRUE,
-                                   dimweight = 3) {
-  # Weight triangles by a min-max normalised, squared dimweight coordinate
+                                   dimweight = 3,
+                                   triarea = NULL) {
   prob <- NULL
   if (weights) {
-    x_weights <- tricenter[, dimweight]
-    x_weights <- x_weights - min(x_weights)
-    x_weights <- x_weights^2
-    mx <- max(x_weights)
-    prob <- if (mx > 0) x_weights / mx else NULL
+    if (!is.null(triarea)) {
+      if (length(triarea) != nrow(faces) || anyNA(triarea) ||
+        any(!is.finite(triarea)) || any(triarea < 0) || sum(triarea) <= 0) {
+        stop("triarea must contain one non-negative area per face, with a positive total.")
+      }
+      prob <- triarea
+    } else {
+      x_weights <- tricenter[, dimweight]
+      x_weights <- x_weights - min(x_weights)
+      x_weights <- x_weights^2
+      mx <- max(x_weights)
+      prob <- if (mx > 0) x_weights / mx else NULL
+    }
   }
 
   sample_faces_barycentric(vertices, faces, n, prob)
@@ -225,7 +236,7 @@ sample_points_manifold <- function(tricenter,
 #' \code{faces}, the indices of each triangle vertex.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("Rvcg", quietly = TRUE)
 #' library(Rvcg)
 #' data("humface")
 #'
@@ -266,7 +277,7 @@ features_mesh <- function(mesh) {
 #' representing the estimated intensity for each triangle.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE) && requireNamespace("RANN", quietly = TRUE)
 #' res <- pptomesh(
 #'   X = spatstat.data::bei,
 #'   elev = spatstat.data::bei.extra$elev
@@ -295,7 +306,8 @@ manifold_tree <- function(intensity,
     tricenter,
     vertices,
     faces,
-    n = intensity
+    n = intensity,
+    triarea = triarea
   )
   # For each triangle, find the nearest dummy point
   nearest <- RANN::nn2(points3D, tricenter, k = 1) # k = 1 gives the nearest one
@@ -346,7 +358,7 @@ manifold_tree <- function(intensity,
 #'   \code{gamma = NULL} this defaults to \eqn{n^{2/3}} where \eqn{n} is the
 #'   number of observed points.
 #' @param mesh A 3D mesh object of class \code{"mesh3d"} (as produced by
-#'   \code{\link[rgl]{mesh3d}}), representing the surface on which the point
+#'   \code{mesh3d}), representing the surface on which the point
 #'   process is observed. See \code{\link{pptomesh}} to build one from a point
 #'   pattern and an elevation image.
 #' @param pointsech A numeric matrix with three columns giving the 3D
@@ -381,7 +393,7 @@ manifold_tree <- function(intensity,
 #'   \code{\link{sample_points_manifold}}, \code{\link{pptomesh}},
 #'   \code{\link{spforest}}
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE) && requireNamespace("RANN", quietly = TRUE)
 #' res <- pptomesh(
 #'   X = spatstat.data::bei,
 #'   elev = spatstat.data::bei.extra$elev
@@ -448,7 +460,7 @@ manifold_forest <- function(Ntrees,
 #' @returns A 3D plot, in an RGL window, of the manifold with intensity coloring
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE) && requireNamespace("RANN", quietly = TRUE)
 #' res <- pptomesh(
 #'   X = spatstat.data::bei,
 #'   elev = spatstat.data::bei.extra$elev
@@ -504,16 +516,18 @@ plot_manifold_intensity <- function(forestmesh,
   rgl::open3d(windowRect = c(100, 100, 900, 700)) # window position and size
   rgl::shade3d(colored_mesh)
 
+  if (is.null(theta) || is.null(phi)) {
+    stop("theta and phi must be provided")
+  }
+  rgl::view3d(theta = theta, phi = phi, zoom = zoom)
+
   if (colorbar) {
-    if (is.null(theta) || is.null(phi)) {
-      stop("theta and phi must be provided")
-    }
-    rgl::view3d(theta = theta, phi = phi, zoom = zoom)
-    # Colour bar centre (adjustable)
     vb <- t(colored_mesh$vb[1:3, ])
-    if (is.null(pos)) {
-      center <- c(max(vb[, 1]) * 1.1, min(vb[, 2]) +
+    center <- if (is.null(pos)) {
+      c(max(vb[, 1]) * 1.1, min(vb[, 2]) +
         0.7 * diff(range(vb[, 2])), min(vb[, 3]))
+    } else {
+      pos
     }
     add_colorbar3d(center,
       length = 3 / 5 * diff(range(vb[, 2])),

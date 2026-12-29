@@ -90,6 +90,7 @@ static bool split_core(
     int& split_var, double& split_val,
     std::vector<int>& pixsub, std::vector<int>& pixsup,
     std::vector<int>& ptssub, std::vector<int>& ptsup,
+    double& areasub, double& areasup,
     int& nsub, int& nsup, double& scrsplit, double& scrdcr) {
   int ncov = vecmat.ncol(), npix = vecmat.nrow(), npts_tree = valtree.nrow();
   std::vector<int> used;
@@ -155,6 +156,8 @@ static bool split_core(
   split_val = mediancov[id_best];
   scrsplit = scr_cov[id_best]; // max(allscr, na.rm = TRUE)
   scrdcr = scr_sub[id_best] + scr_sup[id_best] - scr_parent;
+  areasub = Wsub[id_best];
+  areasup = Wsup[id_best];
 
   // Partition the cell on the chosen split, one pass per index set. Pixels/
   // points where the split covariate is NA go to the sup side, as in
@@ -298,7 +301,7 @@ Rcpp::List tesscovtree_cpp(Rcpp::NumericMatrix vecmat,
     Node& node = *nodes[todo[head++]]; // modify in place: no copies
     Rcpp::IntegerVector usedcov = rand_covar(); // same RNG order as the R loop
     int split_var, nsub, nsup;
-    double split_val, scrsplit, scrdcr;
+    double split_val, scrsplit, scrdcr, areasub, areasup;
     bool can_split = false;
     if (node.nX <= minpts) {
       node.whystop = 1;
@@ -308,7 +311,7 @@ Rcpp::List tesscovtree_cpp(Rcpp::NumericMatrix vecmat,
       can_split = split_core(vecmat, valtree, na_pix, na_pt, node.pix, node.pts,
                              usedcov, areapixel, score_id, threshold,
                              split_var, split_val, pixsub, pixsup, ptssub, ptsup,
-                             nsub, nsup, scrsplit, scrdcr);
+                             areasub, areasup, nsub, nsup, scrsplit, scrdcr);
       if (!can_split) node.whystop = 3;
     }
 
@@ -317,8 +320,6 @@ Rcpp::List tesscovtree_cpp(Rcpp::NumericMatrix vecmat,
       node.already_split = true;
       node.scrsplit = NA_REAL;
     } else {
-      double areasub = areapixel * (double)pixsub.size();
-      double areasup = areapixel * (double)pixsup.size();
       node.left_daughter = n_nodes + 1;
       node.right_daughter = n_nodes + 2;
       node.split_var = split_var;

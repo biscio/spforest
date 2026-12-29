@@ -14,8 +14,9 @@ findparent(ID, idleft, idright)
 \item{idright}{Integer vector of right-daughter IDs, one per node.}
 }
 \value{
-Integer vector of parent IDs, same length as \code{ID}, with
-\code{NULL} where no unique parent exists.
+An integer vector of parent IDs when every element of \code{ID}
+has exactly one parent. Otherwise, a list of the same length as \code{ID}
+containing parent IDs and \code{NULL} for elements without a unique parent.
 }
 \description{
 Given node IDs and the left/right daughter ID vectors of the tree, returns

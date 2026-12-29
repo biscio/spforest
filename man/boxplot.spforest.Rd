@@ -28,6 +28,7 @@ Then, a boxplot is drawn to visualize the distribution of the
 importance of each covariate.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 forest <- spforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
@@ -37,4 +38,5 @@ forest <- spforest(
   parallel = FALSE
 )
 boxplot(forest)
+\dontshow{\}) # examplesIf}
 }

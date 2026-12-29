@@ -48,10 +48,11 @@ j-th covariate is non-NA in the cell, i.e. where the cell is live.
 copied. This avoids copying \code{ncov * npix} values at every split.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 # Same setup as in the examples of splitcell()
 listcovariates <- spforest::beisoilres
 X <- spatstat.data::bei
-valpts <- lapply(listcovariates, FUN = function(i) i[X])
+valpts <- lapply(listcovariates, FUN = function(i) i[X, drop = FALSE])
 vecval <- lapply(listcovariates, FUN = function(i) c(spatstat.geom::as.matrix.im(i)))
 areapixel <- listcovariates[[1]]$xstep * listcovariates[[1]]$ystep
 
@@ -97,5 +98,6 @@ stopifnot(identical(core$pixsub[[k]], which(!is.na(full$sublevels[[k]]))))
 stopifnot(identical(core$pixsup[[k]], which(!is.na(full$suplevels[[k]]))))
 stopifnot(identical(core$ptssub[[k]], which(!is.na(full$valptssub[[k]]))))
 stopifnot(identical(core$ptsup[[k]], which(!is.na(full$valptssup[[k]]))))
+\dontshow{\}) # examplesIf}
 }
 \keyword{internal}

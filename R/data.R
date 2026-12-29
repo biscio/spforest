@@ -3,7 +3,7 @@
 #' @description Raw soil covariates for the Barro Colorado Island (BCI) plot,
 #'   companion to the \code{bei} point pattern of the 'spatstat.data' package.
 #'   The soil concentrations come from the BCI soil maps
-#'   (\url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}).
+#'   (\url{https://forestgeo.si.edu/sites/neotropics/barro-colorado-island/bci-maps/bci-soil-maps}).
 #'   Obtained with the following code:
 #'
 #'     library(spatstat.data)
@@ -20,6 +20,18 @@
 #'     )
 #'     save(beisoil, file = "data/beisoil.rda", compress = "xz")
 #'
+#' @source Soil Maps of Barro Colorado Island 50 ha Plot, ForestGEO,
+#'   \url{https://forestgeo.si.edu/sites/neotropics/barro-colorado-island/bci-maps/bci-soil-maps}.
+#'   Data collected and analysed by Jim Dalling, Robert John, Kyle Harms,
+#'   Robert Stallard and Joe Yavitt. Funding: NSF DEB021104, 021115, 0212284,
+#'   0212818 and OISE 0314581; STRI Soils Initiative and CTFS. Field
+#'   assistance: Paolo Segre and Juan Di Trani.
+#' @references John, R., Dalling, J.W., Harms, K.E., Yavitt, J.B.,
+#'   Stallard, R.F., Mirabello, M., Hubbell, S.P., Valencia, R., Navarrete, H.,
+#'   Vallejo, M. and Foster, R.B. (2007). Soil nutrients influence spatial
+#'   distributions of tropical tree species. Proceedings of the National
+#'   Academy of Sciences 104(3), 864-869.
+#'   \doi{10.1073/pnas.0604666104}.
 #' @format A list of 15 named \code{im} objects: \code{elev} and \code{grad}
 #'   on a 101 x 201 grid, and the 13 soil concentrations \code{Al}, \code{B},
 #'   \code{Ca}, \code{Cu}, \code{Fe}, \code{K}, \code{Mg}, \code{Mn},
@@ -49,7 +61,7 @@
 #' @description Soil covariates for the BCI plot, put at a common resolution
 #'   and smoothed by kriging. Obtained with the following code; one first
 #'   needs to download the BCI soil data from
-#'   \url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
+#'   \url{https://forestgeo.si.edu/sites/neotropics/barro-colorado-island/bci-maps/bci-soil-maps}.
 #'
 #'     library(readxl)
 #'     library(dplyr)
@@ -167,6 +179,18 @@
 #'     })
 #'     save(bcismooth, file = "data/bcismooth.rda", compress = "xz", compression_level = 9)
 #'
+#' @source Soil Maps of Barro Colorado Island 50 ha Plot, ForestGEO,
+#'   \url{https://forestgeo.si.edu/sites/neotropics/barro-colorado-island/bci-maps/bci-soil-maps}.
+#'   Data collected and analysed by Jim Dalling, Robert John, Kyle Harms,
+#'   Robert Stallard and Joe Yavitt. Funding: NSF DEB021104, 021115, 0212284,
+#'   0212818 and OISE 0314581; STRI Soils Initiative and CTFS. Field
+#'   assistance: Paolo Segre and Juan Di Trani.
+#' @references John, R., Dalling, J.W., Harms, K.E., Yavitt, J.B.,
+#'   Stallard, R.F., Mirabello, M., Hubbell, S.P., Valencia, R., Navarrete, H.,
+#'   Vallejo, M. and Foster, R.B. (2007). Soil nutrients influence spatial
+#'   distributions of tropical tree species. Proceedings of the National
+#'   Academy of Sciences 104(3), 864-869.
+#'   \doi{10.1073/pnas.0604666104}.
 #' @format A list of 15 named \code{im} objects on a common 5 m grid
 #'   (101 x 201 pixels), with the same names and order as \code{beisoilres}:
 #' \describe{
@@ -206,6 +230,18 @@
 #'     names(beisoilres) <- names(beisoil)
 #'     save(beisoilres, file = "data/beisoilres.rda", compress = "xz")
 #'
+#' @source Soil Maps of Barro Colorado Island 50 ha Plot, ForestGEO,
+#'   \url{https://forestgeo.si.edu/sites/neotropics/barro-colorado-island/bci-maps/bci-soil-maps}.
+#'   Data collected and analysed by Jim Dalling, Robert John, Kyle Harms,
+#'   Robert Stallard and Joe Yavitt. Funding: NSF DEB021104, 021115, 0212284,
+#'   0212818 and OISE 0314581; STRI Soils Initiative and CTFS. Field
+#'   assistance: Paolo Segre and Juan Di Trani.
+#' @references John, R., Dalling, J.W., Harms, K.E., Yavitt, J.B.,
+#'   Stallard, R.F., Mirabello, M., Hubbell, S.P., Valencia, R., Navarrete, H.,
+#'   Vallejo, M. and Foster, R.B. (2007). Soil nutrients influence spatial
+#'   distributions of tropical tree species. Proceedings of the National
+#'   Academy of Sciences 104(3), 864-869.
+#'   \doi{10.1073/pnas.0604666104}.
 #' @format A list of 15 named \code{im} objects on a common 5 m grid
 #'   (101 x 201 pixels), with the same names as \code{beisoil}:
 #' \describe{

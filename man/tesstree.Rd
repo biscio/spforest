@@ -54,6 +54,7 @@ the function \code{\link[spatstat.geom]{connected}} is used
 to split non-connected cells.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 Z <- tesstree(
   X = spatstat.data::bei,
   gamma = 100,
@@ -61,4 +62,5 @@ Z <- tesstree(
   test.connected = FALSE
 )
 plot(Z$intensityim)
+\dontshow{\}) # examplesIf}
 }

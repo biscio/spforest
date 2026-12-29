@@ -49,7 +49,7 @@ The minimum number of points allowed to try to split a cell.}
 
 \item{mtry}{Probability of choosing a covariate.}
 
-\item{randmtry}{Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
+\item{randmtry}{Logical. If \code{TRUE}, \code{mtry} must be in (0, 1] and
 represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
 covariates are randomly chosen at each split.}
 
@@ -61,7 +61,7 @@ covariates are randomly chosen at each split.}
 
 \item{valpts}{Optionally, the values of each covariate at the points of
 \code{X}, as a list with one numeric vector per element of
-\code{listcovariates} (i.e. \code{lapply(listcovariates, function(i) i[X])}).
+\code{listcovariates} (i.e. \code{lapply(listcovariates, function(i) i[X, drop = FALSE])}).
 If \code{NULL} (default), they are computed from \code{listcovariates}
 and \code{X}. \code{\link{tesscovforest}} passes them precomputed so that
 they are extracted from the covariate images only once per forest instead
@@ -109,6 +109,7 @@ it uses a lot of memory to create many copies of \code{X}.
 To avoid this, set \code{inforest = TRUE}.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 vecval0 <- lapply(beisoilres, FUN = function(i) {
   c(spatstat.geom::as.matrix.im(i))
 })
@@ -125,4 +126,5 @@ mytree <- tesscovtree(
   minvol = 20
 )
 plot(mytree)
+\dontshow{\}) # examplesIf}
 }

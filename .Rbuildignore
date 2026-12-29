@@ -12,3 +12,5 @@
 ^README_files$
 ^.*\.tar\.gz$
 ^.*\.Rcheck$
+^\.github$
+^Rplots\.pdf$

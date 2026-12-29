@@ -7,7 +7,7 @@ Authors@R:
 Description: Implementation of the nonparametric intensity estimation of
     spatial point processes presented in Biscio and Lavancier (2025),
     'Nonparametric intensity estimation of spatial point processes by random
-    forests' <arXiv:2511.09307>. The method follows a random forest approach
+    forests' <doi:10.48550/arXiv.2511.09307>. The method follows a random forest approach
     to estimate the intensity from Poisson-Voronoi tessellations, or from
     tessellations driven by spatial covariates, in the plane or on a 3D
     manifold given as a mesh surface. The package relies on and integrates
@@ -33,8 +33,7 @@ Imports:
     spatstat.geom (>= 3.3-2),
     spatstat.model,
     spatstat.random,
-    stats,
-    utils
+    stats
 LinkingTo:
     Rcpp
 Suggests: 

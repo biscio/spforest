@@ -60,5 +60,4 @@ importFrom(stats,
   sd,
   setNames
 )
-importFrom(utils,getFromNamespace)
 useDynLib(spforest, .registration=TRUE)

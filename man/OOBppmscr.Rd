@@ -25,6 +25,7 @@ A number
 OOB ppm
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 forest <- spforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
@@ -37,4 +38,5 @@ forest <- spforest(
 # ppm fits are slow: OOB ppm score on the forest above
 OOBppmscr(forest, covariates = spatstat.data::bei.extra, parallel = FALSE)
 }
+\dontshow{\}) # examplesIf}
 }

@@ -1,3 +1,15 @@
+intensity_from_tess <- function(X, tess, dimyx) {
+  delarea <- spatstat.geom::tile.areas(tess)
+  mX <- spatstat.geom::tileindex(X$x, X$y, tess)
+  tile_ids <- if (is.null(tess$image)) names(tess$tiles) else levels(tess$image)
+  ptintess <- vapply(
+    tile_ids,
+    FUN = function(i) sum(mX == i, na.rm = TRUE),
+    FUN.VALUE = integer(1)
+  )
+  spatstat.geom::as.im(tess, values = ptintess / delarea, dimyx = dimyx)
+}
+
 #' Spatial Intensity tree function without covariate
 #'
 #' @param X The observed data point pattern,
@@ -40,7 +52,7 @@
 #'   tessellation used to compute it.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' Z <- tesstree(
 #'   X = spatstat.data::bei,
 #'   gamma = 100,
@@ -68,24 +80,14 @@ tesstree <- function(X,
 
   del <- spatstat.geom::dirichlet(tess.points) # associated tessellation
   tmp <- spatstat.geom::intersect.tess(del, wind) # intersected with the windows
-  tmp0 <- tmp
   if (test.connected) {
     tmp <- spatstat.geom::connected(tmp)
   }
 
-  delarea <- spatstat.geom::tile.areas(tmp) # collect the areas
-
-  # mX <- marks(cut(X, tmp)) ## the alternative is very slightly quicker
-  mX <- tileindex(X$x, X$y, tmp)
-
-  tile_ids <- if (test.connected) levels(tmp$image) else names(tmp$tiles)
-  ptintess <- vapply(
-    tile_ids,
-    FUN = function(i) sum(mX == i, na.rm = TRUE),
-    FUN.VALUE = integer(1)
-  )
-  return(list(intensityim = as.im(tmp, values = ptintess / delarea, dimyx = dimyx),
-              intensitytess = tmp0))
+  return(list(
+    intensityim = intensity_from_tess(X, tmp, dimyx),
+    intensitytess = tmp
+  ))
 }
 
 
@@ -108,7 +110,7 @@ tesstree <- function(X,
 #' The minimum number of points allowed to try to split a cell.
 #' @param minvol A positive integer.
 #' @param mtry Probability of choosing a covariate.
-#' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
+#' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be in (0, 1] and
 #' represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
 #' covariates are randomly chosen at each split.
 #' @param score A score to choose among "lcv", "lcv2", "ent", "ise", "isecv".
@@ -116,7 +118,7 @@ tesstree <- function(X,
 #' @param inforest Logical. Indicates if the function is run in a forest or not.
 #' @param valpts Optionally, the values of each covariate at the points of
 #'   \code{X}, as a list with one numeric vector per element of
-#'   \code{listcovariates} (i.e. \code{lapply(listcovariates, function(i) i[X])}).
+#'   \code{listcovariates} (i.e. \code{lapply(listcovariates, function(i) i[X, drop = FALSE])}).
 #'   If \code{NULL} (default), they are computed from \code{listcovariates}
 #'   and \code{X}. \code{\link{tesscovforest}} passes them precomputed so that
 #'   they are extracted from the covariate images only once per forest instead
@@ -160,7 +162,7 @@ tesstree <- function(X,
 #'   and \code{im}, the pixel image of the estimated intensity.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
 #'   c(spatstat.geom::as.matrix.im(i))
 #' })
@@ -195,7 +197,7 @@ tesscovtree <- function(X,
   if (is.null(valpts)) {
     valpts <- lapply(listcovariates,
       FUN = function(i) {
-        i[X]
+        i[X, drop = FALSE]
       }
     )
   }

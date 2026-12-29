@@ -47,7 +47,7 @@
 #' @seealso \code{\link{spforest}}, \code{\link{tesscovforest}},
 #'   \code{\link{tesstree}}, \code{\link{gamma_choice}}
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' Z <- tessforest(
 #'   X = spatstat.data::bei,
 #'   gamma = 100,
@@ -119,9 +119,9 @@ tessforest <- function(X,
 #' @param minvol A positive number. The minimum cell area below which the cell
 #'   is no longer split. The default \code{-1} disables this criterion.
 #' @param mtry Controls how many covariates are considered at each split:
-#'   a number in \eqn{[0,1)} if \code{randmtry = TRUE}, otherwise an integer
+#'   a number in \eqn{(0,1]} if \code{randmtry = TRUE}, otherwise an integer
 #'   count of randomly chosen covariates.
-#' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
+#' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be in (0, 1] and
 #'   represents the probability to use each covariate at each split. If
 #'   \code{FALSE}, \code{mtry} covariates are randomly chosen at each split.
 #' @param p A number in \eqn{[0,1)} controlling the sampling of points used to
@@ -183,13 +183,12 @@ tessforest <- function(X,
 #' \eqn{W_1}, \eqn{W_2} of a split, and let \eqn{|W|} denote the area of a
 #' region \eqn{W}. The available split scores are:
 #' \itemize{
-#' \item \code{"lcv"}, \eqn{\frac{n_1 \log(n_1-1)}{|W_1|}\mathbf{1}_{n_1>1} +
-#' \frac{n_2\log(n_2-1)}{|W_2|} \mathbf{1}_{n_2>1}}
-#' \item \code{"lcv2"}, \eqn{\frac{n_1\log(n_1-1)}{|W_1|} +
-#' \frac{n_2\log(n_2-1)}{|W_2|} + \infty\,\mathbf{1}_{n_1=1} +
-#' \infty\,\mathbf{1}_{n_2=1}}
-#' \item \code{"ent"}, \eqn{\frac{n_1\log n_1}{|W_1|}\mathbf{1}_{n_1>1} +
-#' \frac{n_2\log n_2}{|W_2|} \mathbf{1}_{n_2>1}}
+#' \item \code{"lcv"}, \eqn{n_1 \log((n_1-1)/|W_1|)\mathbf{1}_{n_1>1} +
+#' n_2\log((n_2-1)/|W_2|) \mathbf{1}_{n_2>1}}
+#' \item \code{"lcv2"}, the same as \code{"lcv"}, except that each child with
+#' \eqn{n_i \le 1} contributes \eqn{-\infty} instead of \eqn{0}.
+#' \item \code{"ent"}, \eqn{n_1\log(n_1/|W_1|)\mathbf{1}_{n_1\ge1} +
+#' n_2\log(n_2/|W_2|) \mathbf{1}_{n_2\ge1}}
 #' \item \code{"ise"}, \eqn{-\frac{n_1^2}{|W_1|} - \frac{n_2^2}{|W_2|}}
 #' \item \code{"isecv"}, \eqn{-\frac{n_1^2-2n_1}{|W_1|} -
 #' \frac{n_2^2-2n_2}{|W_2|}}
@@ -210,7 +209,7 @@ tessforest <- function(X,
 #'   estimation of spatial point processes by random forests.
 #'   arXiv:2511.09307. \url{https://arxiv.org/abs/2511.09307}
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest <- tesscovforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -226,7 +225,7 @@ tesscovforest <- function(X,
                           Ntree = 10,
                           minpts = spatstat.geom::npoints(X) / 10,
                           minvol = -1,
-                          mtry = 2,
+                          mtry = max(1L, min(2L, length(listcovariates))),
                           randmtry = FALSE,
                           p = 0,
                           score = "lcv",
@@ -234,6 +233,12 @@ tesscovforest <- function(X,
                           verbose = FALSE,
                           parallel = TRUE,
                           cpp = FALSE) {
+  if (!is.list(listcovariates) || length(listcovariates) == 0L ||
+    !all(vapply(listcovariates, spatstat.geom::is.im, logical(1)))) {
+    stop("listcovariates must be a non-empty list of im objects.")
+  }
+  check_mtry(mtry, length(listcovariates), randmtry)
+
   if (!do.call(spatstat.geom::compatible.im, unname(listcovariates))) {
     listcovariates <- do.call(
       spatstat.geom::harmonise.im,
@@ -257,7 +262,7 @@ tesscovforest <- function(X,
   # Covariate values at the points of X, extracted from the covariate images
   # once per forest; each tree only indexes them (cheap) instead of
   # re-extracting them with im[Xintree].
-  valpts_all <- lapply(listcovariates, FUN = function(i) i[X])
+  valpts_all <- lapply(listcovariates, FUN = function(i) i[X, drop = FALSE])
   # In the forest path, tesscovtree only needs the number and the names of
   # the covariates (for rand_covar and namecov); the pixel values travel in
   # vecval and the point values in valpts_all. Passing this stub instead of
@@ -287,26 +292,13 @@ tesscovforest <- function(X,
   # rep(0, n - mtry)) gives v[p] == as.numeric(p <= mtry).
   rand_covar_fun <- function() {
     nbcov <- length(listcov_stub)
+    check_mtry(mtry, nbcov, randmtry)
     if (randmtry) {
-      if (mtry > 1) {
-        stop("mtry is strictly larger than one.
-           Decrease it or set randmtry to FALSE")
-      }
-      if (mtry <= 0) {
-        stop("mtry must be strictly positive when randmtry = TRUE.
-           Increase it or set randmtry to FALSE")
-      }
       usedcov <- stats::rbinom(n = nbcov, size = 1, prob = mtry)
       while (sum(usedcov) == 0) {
         usedcov <- stats::rbinom(n = nbcov, size = 1, prob = mtry)
       }
       return(usedcov)
-    }
-    if (mtry > nbcov) {
-      stop("mtry is larger than the number of covariates.")
-    }
-    if (mtry < 1) {
-      stop("mtry is strictly smaller than one. Increase it or set randmtry to TRUE")
     }
     as.numeric(sample.int(nbcov) <= mtry)
   }
@@ -352,8 +344,8 @@ tesscovforest <- function(X,
       if (res$early) {
         root <- new_node(
           nodeID = 1,
-          nodeCov = NULL,
-          nodeValpts = NULL,
+          nodeCov = lapply(vecval, function(v) which(!is.na(v))),
+          nodeValpts = lapply(valpts_all, function(v) which(!is.na(v[ptidx]))),
           nX = length(ptidx),
           areaX = area_window,
           intensity_pred = res$const
@@ -408,7 +400,7 @@ tesscovforest <- function(X,
 
   # In parallel, export the closure's globals once per chunk (about twice
   # the number of workers) instead of once per tree.
-  nchunks <- if (parallel == FALSE) {
+  nchunks <- if (isFALSE(parallel)) {
     1L
   } else {
     max(1L, min(Ntree, 2L * future::nbrOfWorkers()))

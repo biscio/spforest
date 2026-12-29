@@ -1,3 +1,7 @@
+if (!requireNamespace("spatstat.data", quietly = TRUE)) {
+  exit_file("spatstat.data is required for these tests")
+}
+
 # Tests for spforest:::run_forest_trees(), is_valid_future_seed() and the
 # parallel / verbose options of tessforest() and tesscovforest().
 
@@ -12,6 +16,8 @@ expect_true(is_valid_future_seed(TRUE))
 expect_true(is_valid_future_seed(FALSE))
 expect_true(is_valid_future_seed(42L))
 expect_true(is_valid_future_seed(c(10407L, 1L, 2L, 3L, 4L, 5L, 6L)))
+expect_true(is_valid_future_seed(c(10407, 1, 2, 3, 4, 5, 6)))
+expect_false(is_valid_future_seed(c(10407, 1, 2, 3, 4, 5, Inf)))
 expect_false(is_valid_future_seed(c(FALSE, TRUE)))
 expect_false(is_valid_future_seed(c(10408L, 1L, 2L, 3L, 4L, 5L, 6L)))
 expect_false(is_valid_future_seed(c(1L, 2L)))

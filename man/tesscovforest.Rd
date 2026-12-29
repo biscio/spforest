@@ -10,7 +10,7 @@ tesscovforest(
   Ntree = 10,
   minpts = spatstat.geom::npoints(X)/10,
   minvol = -1,
-  mtry = 2,
+  mtry = max(1L, min(2L, length(listcovariates))),
   randmtry = FALSE,
   p = 0,
   score = "lcv",
@@ -37,10 +37,10 @@ below which the cell is no longer split.}
 is no longer split. The default \code{-1} disables this criterion.}
 
 \item{mtry}{Controls how many covariates are considered at each split:
-a number in \eqn{[0,1)} if \code{randmtry = TRUE}, otherwise an integer
+a number in \eqn{(0,1]} if \code{randmtry = TRUE}, otherwise an integer
 count of randomly chosen covariates.}
 
-\item{randmtry}{Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
+\item{randmtry}{Logical. If \code{TRUE}, \code{mtry} must be in (0, 1] and
 represents the probability to use each covariate at each split. If
 \code{FALSE}, \code{mtry} covariates are randomly chosen at each split.}
 
@@ -118,13 +118,12 @@ Let \eqn{n_1} and \eqn{n_2} be the number of points in the two child regions
 \eqn{W_1}, \eqn{W_2} of a split, and let \eqn{|W|} denote the area of a
 region \eqn{W}. The available split scores are:
 \itemize{
-\item \code{"lcv"}, \eqn{\frac{n_1 \log(n_1-1)}{|W_1|}\mathbf{1}_{n_1>1} +
-\frac{n_2\log(n_2-1)}{|W_2|} \mathbf{1}_{n_2>1}}
-\item \code{"lcv2"}, \eqn{\frac{n_1\log(n_1-1)}{|W_1|} +
-\frac{n_2\log(n_2-1)}{|W_2|} + \infty\,\mathbf{1}_{n_1=1} +
-\infty\,\mathbf{1}_{n_2=1}}
-\item \code{"ent"}, \eqn{\frac{n_1\log n_1}{|W_1|}\mathbf{1}_{n_1>1} +
-\frac{n_2\log n_2}{|W_2|} \mathbf{1}_{n_2>1}}
+\item \code{"lcv"}, \eqn{n_1 \log((n_1-1)/|W_1|)\mathbf{1}_{n_1>1} +
+n_2\log((n_2-1)/|W_2|) \mathbf{1}_{n_2>1}}
+\item \code{"lcv2"}, the same as \code{"lcv"}, except that each child with
+\eqn{n_i \le 1} contributes \eqn{-\infty} instead of \eqn{0}.
+\item \code{"ent"}, \eqn{n_1\log(n_1/|W_1|)\mathbf{1}_{n_1\ge1} +
+n_2\log(n_2/|W_2|) \mathbf{1}_{n_2\ge1}}
 \item \code{"ise"}, \eqn{-\frac{n_1^2}{|W_1|} - \frac{n_2^2}{|W_2|}}
 \item \code{"isecv"}, \eqn{-\frac{n_1^2-2n_1}{|W_1|} -
 \frac{n_2^2-2n_2}{|W_2|}}
@@ -133,6 +132,7 @@ Empirically, no score has been found to consistently outperform the others
 in terms of integrated squared error.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 forest <- tesscovforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
@@ -143,6 +143,7 @@ forest <- tesscovforest(
   parallel = FALSE
 )
 plot(forest)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Biscio, C. and Lavancier, F. (2025). Nonparametric intensity

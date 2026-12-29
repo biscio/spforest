@@ -75,6 +75,7 @@ the intensity images of all trees. The arguments \code{X}, \code{gamma},
 \code{\link{tesstree}}.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 Z <- tessforest(
   X = spatstat.data::bei,
   gamma = 100,
@@ -84,6 +85,7 @@ Z <- tessforest(
   parallel = FALSE
 )
 plot(Z)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{spforest}}, \code{\link{tesscovforest}},

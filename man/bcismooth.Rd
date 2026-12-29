@@ -25,6 +25,14 @@ A list of 15 named \code{im} objects on a common 5 m grid
 \item{pH}{Soil pH.}
 }
 }
+\source{
+Soil Maps of Barro Colorado Island 50 ha Plot, ForestGEO,
+\url{https://forestgeo.si.edu/sites/neotropics/barro-colorado-island/bci-maps/bci-soil-maps}.
+Data collected and analysed by Jim Dalling, Robert John, Kyle Harms,
+Robert Stallard and Joe Yavitt. Funding: NSF DEB021104, 021115, 0212284,
+0212818 and OISE 0314581; STRI Soils Initiative and CTFS. Field
+assistance: Paolo Segre and Juan Di Trani.
+}
 \usage{
 bcismooth
 }
@@ -32,7 +40,7 @@ bcismooth
 Soil covariates for the BCI plot, put at a common resolution
 and smoothed by kriging. Obtained with the following code; one first
 needs to download the BCI soil data from
-\url{https://ctfs.si.edu/webatlas/datasets/bci/soilmaps/BCIsoil.html}.
+\url{https://forestgeo.si.edu/sites/neotropics/barro-colorado-island/bci-maps/bci-soil-maps}.
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{library(readxl)
 library(dplyr)
@@ -150,5 +158,13 @@ bcismooth <- lapply(bcismooth, function(im) \{
 \})
 save(bcismooth, file = "data/bcismooth.rda", compress = "xz", compression_level = 9)
 }\if{html}{\out{</div>}}
+}
+\references{
+John, R., Dalling, J.W., Harms, K.E., Yavitt, J.B.,
+Stallard, R.F., Mirabello, M., Hubbell, S.P., Valencia, R., Navarrete, H.,
+Vallejo, M. and Foster, R.B. (2007). Soil nutrients influence spatial
+distributions of tropical tree species. Proceedings of the National
+Academy of Sciences 104(3), 864-869.
+\doi{10.1073/pnas.0604666104}.
 }
 \keyword{datasets}

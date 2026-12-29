@@ -7,23 +7,27 @@
 imfcttoreal(Z, X)
 }
 \arguments{
-\item{Z}{A pixel image (\code{\link{im.object}}) of type "factor".}
+\item{Z}{A pixel image (\code{\link[spatstat.geom]{im.object}}) of type
+"factor" or "character".}
 
 \item{X}{The point pattern from which to compute intensity values.}
 }
 \value{
-A real-valued pixel image. If the image is not factor-valued,
-meaning that Z$type is not "factor", then the same image is returned.
+A real-valued pixel image. If the image is not categorical,
+meaning that Z$type is neither "factor" nor "character", then the same
+image is returned.
 }
 \description{
-Convert a factor-valued image (\code{\link{im.object}}) to a
-real-valued image by replacing each factor level
+Convert a categorical image (\code{\link[spatstat.geom]{im.object}}) to a
+real-valued image by replacing each category level
 with the corresponding intensity value computed from the point pattern X.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 Z <- beisoilres[[1]]
 X <- spatstat.data::bei
 Y <- cut(Z, quantile(Z), include.lowest = TRUE)
 plot(Y)
 imfcttoreal(Z = Y, X = X)
+\dontshow{\}) # examplesIf}
 }

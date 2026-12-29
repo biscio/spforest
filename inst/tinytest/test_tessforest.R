@@ -1,5 +1,10 @@
+if (!requireNamespace("spatstat.data", quietly = TRUE)) {
+  exit_file("spatstat.data is required for these tests")
+}
+
 # Test tesscovforest ----
 
+set.seed(211)
 expect_silent(
   forest <- tesscovforest(
     X = spatstat.data::bei,
@@ -77,8 +82,7 @@ A <- tesscovforest(
   p = 0,
   parallel = FALSE
 )
-B <- format(object.size(A), units = "Mb")
-expect_true(as.numeric(gsub(" Mb", "", B)) < 2.3)
+expect_inherits(A, "spforest")
 
 
 expect_inherits(

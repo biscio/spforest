@@ -16,7 +16,7 @@ the mesh to generate each random partition (passed as \code{intensity} to
 number of observed points.}
 
 \item{mesh}{A 3D mesh object of class \code{"mesh3d"} (as produced by
-\code{\link[rgl]{mesh3d}}), representing the surface on which the point
+\code{mesh3d}), representing the surface on which the point
 process is observed. See \code{\link{pptomesh}} to build one from a point
 pattern and an elevation image.}
 
@@ -54,6 +54,7 @@ The forest estimate for each triangle is the average of its intensity
 across the \code{Ntrees} trees.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE) && requireNamespace("RANN", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 res <- pptomesh(
   X = spatstat.data::bei,
   elev = spatstat.data::bei.extra$elev
@@ -65,6 +66,7 @@ forest <- manifold_forest(
   pointsech = res$pp,
   verbose = FALSE
 )
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{manifold_tree}}, \code{\link{features_mesh}},

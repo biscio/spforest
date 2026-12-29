@@ -29,9 +29,11 @@ coloured according to its estimated intensity (\code{tridensity}), using
 \code{x + offset} is plotted instead of \code{x}.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE) && requireNamespace("RANN", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 res <- pptomesh(X=spatstat.data::bei,
 elev= spatstat.data::bei.extra$elev)
 forest <- spforest(X = res)
 ## Open an RGL window with the package rgl
 plot(log(forest+exp(-8)))
+\dontshow{\}) # examplesIf}
 }

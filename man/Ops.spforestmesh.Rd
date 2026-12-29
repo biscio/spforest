@@ -12,14 +12,17 @@
 \item{e2}{Either a numeric or an object of class \code{spforestmesh}}
 }
 \value{
-An object of class \code{spforestmesh}
+An object of class \code{spforestmesh} for arithmetic operations,
+or a logical vector for comparisons and unary \code{!}.
 }
 \description{
 Standard binary operations Ops
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE) && requireNamespace("RANN", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 res <- pptomesh(X=spatstat.data::bei,
 elev= spatstat.data::bei.extra$elev)
 forest <- spforest(X = res)
 forest + forest
+\dontshow{\}) # examplesIf}
 }

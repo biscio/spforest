@@ -30,17 +30,13 @@ run_forest_trees <- function(x, tree_fun, parallel = TRUE, verbose = FALSE,
     stop('"parallel" must have the same form as the argument "future.seed" of the package "future.apply", for example an integer, a valid L\'Ecuyer seed, TRUE or FALSE.')
   }
 
-  if (is.null(parallel)) {
-    stop('"parallel" must not be NULL: use FALSE for sequential evaluation or a valid future.seed value (an integer, TRUE, or a L\'Ecuyer-CMRG seed).')
-  }
-
   sequential <- is(future::plan(), "sequential")
 
-  if (parallel != FALSE && sequential) {
+  if (!isFALSE(parallel) && sequential) {
     stop('"parallel != FALSE" but no parallel backend has been set with future::plan. To enable parallelism, we rely on the package future which allows for a fine control of the parallelism backend: https://future.futureverse.org/index.html. Adding "future::plan(\"multisession\", workers = N)" before the function, where N is the desired number of cores to use, will work in most cases.')
   }
 
-  if (parallel == FALSE && !sequential) {
+  if (isFALSE(parallel) && !sequential) {
     message('"parallel = FALSE" but a parallel backend with future::plan has been detected. No parallelism will be applied. Consider "parallel = TRUE" to enable parallelism.')
   }
 
@@ -56,7 +52,7 @@ run_forest_trees <- function(x, tree_fun, parallel = TRUE, verbose = FALSE,
     }
   }
 
-  if (parallel == FALSE) {
+  if (isFALSE(parallel)) {
     return(lapply(x, FUN = tree_fun))
   }
 
@@ -87,9 +83,10 @@ run_forest_trees <- function(x, tree_fun, parallel = TRUE, verbose = FALSE,
 #' \itemize{
 #'   \item `NULL`
 #'   \item a single non-missing logical value
-#'   \item a single integer value
-#'   \item a length-7 integer vector representing an L'Ecuyer-CMRG seed, where
-#'   the first element satisfies `seed[1] %% 10000L == 407L`
+#'   \item a single finite numeric value
+#'   \item a length-7 numeric vector representing an L'Ecuyer-CMRG seed, where
+#'   all elements are finite and the first element satisfies
+#'   `seed[1] %% 10000L == 407L`
 #' }
 #'
 #' @param seed An object to validate.
@@ -117,5 +114,10 @@ is_valid_future_seed <- function(seed) {
     return(length(seed) == 1L && !is.na(seed))
   }
 
-  getFromNamespace("is_lecyer_cmrg_seed", "future")(seed) || (is.numeric(seed) && length(seed) == 1L && is.finite(seed))
+  if (is.numeric(seed) && length(seed) == 1L) {
+    return(is.finite(seed))
+  }
+
+  is.numeric(seed) && length(seed) == 7L && all(is.finite(seed)) &&
+    seed[1] %% 10000L == 407L
 }

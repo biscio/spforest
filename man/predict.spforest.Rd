@@ -39,6 +39,7 @@ estimated intensity, obtained by evaluating the pixels values of \code{as.im(obj
 at locations given by \code{newdata}.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 RFI <- spforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
@@ -50,4 +51,5 @@ RFI <- spforest(
 predict(RFI, c(100, 100))
 newloc <- spatstat.random::runifpoint(n = 10, win = spatstat.data::bei$w)
 predict(RFI, newloc)
+\dontshow{\}) # examplesIf}
 }

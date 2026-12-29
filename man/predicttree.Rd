@@ -27,6 +27,7 @@ of a tree and not just the pixel image of the intensity that
 it outputs.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 vecval0 <- lapply(beisoilres, FUN = function(i) {
   c(spatstat.geom::as.matrix.im(i))
 })
@@ -42,4 +43,5 @@ arbre <- tesscovtree(
   minpts = 500
 )
 predicttree(object = arbre, newdata = c(100, 100))
+\dontshow{\}) # examplesIf}
 }

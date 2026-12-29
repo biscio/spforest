@@ -27,6 +27,7 @@ representing the estimated intensity for each triangle.
 Tree intensity on 3D manifold
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE) && requireNamespace("RANN", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 res <- pptomesh(
   X = spatstat.data::bei,
   elev = spatstat.data::bei.extra$elev
@@ -40,4 +41,5 @@ manifold_tree(
   faces = features$faces,
   pointsech = res$pp
 )
+\dontshow{\}) # examplesIf}
 }

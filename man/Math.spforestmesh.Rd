@@ -18,8 +18,10 @@ An object of class \code{spforestmesh}
 Dispatch standard math functions
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE) && requireNamespace("RANN", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 res <- pptomesh(X=spatstat.data::bei,
 elev= spatstat.data::bei.extra$elev)
 forest <- spforest(X = res)
 log(forest+exp(-8))
+\dontshow{\}) # examplesIf}
 }

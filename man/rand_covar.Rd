@@ -11,7 +11,7 @@ rand_covar(listcovariates, mtry = 1, randmtry = FALSE)
 
 \item{mtry}{Probability of choosing a covariate.}
 
-\item{randmtry}{Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
+\item{randmtry}{Logical. If \code{TRUE}, \code{mtry} must be in (0, 1] and
 represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
 covariates are randomly chosen at each split.}
 }

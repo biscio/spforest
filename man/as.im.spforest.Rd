@@ -18,6 +18,7 @@ A pixel image \code{\link[spatstat.geom]{im.object}}.
 Wrapper function to extract imforest from an \code{\link{spforest.object}}.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 forest <- spforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
@@ -27,4 +28,5 @@ forest <- spforest(
   parallel = FALSE
 )
 spatstat.geom::as.im(forest)
+\dontshow{\}) # examplesIf}
 }

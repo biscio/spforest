@@ -24,6 +24,7 @@ A vector of the importance of all the covariates of
 Importance of all the covariates
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 forest <- spforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
@@ -33,4 +34,5 @@ forest <- spforest(
   parallel = FALSE
 )
 vip(forest)
+\dontshow{\}) # examplesIf}
 }

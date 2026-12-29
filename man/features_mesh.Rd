@@ -18,8 +18,10 @@ A list with four elements: \code{tricenter}, the centres of each triangle;
 Compute centres, areas, vertices, faces of triangular 3D mesh
 }
 \examples{
+\dontshow{if (requireNamespace("Rvcg", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 library(Rvcg)
 data("humface")
 
 features <- features_mesh(humface)
+\dontshow{\}) # examplesIf}
 }

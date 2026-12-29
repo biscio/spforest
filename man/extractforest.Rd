@@ -26,6 +26,7 @@ The intensity estimate of the new forest is obtained by averaging the intensity
 estimates of the selected trees. All the other arguments are updated accordingly.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 bigforest <- spforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
@@ -38,4 +39,5 @@ smallforest <- extractforest(
   forest = bigforest,
   whichtrees = c(1, 2)
 )
+\dontshow{\}) # examplesIf}
 }

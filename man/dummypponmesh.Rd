@@ -26,6 +26,7 @@ A list with two elements: \code{mesh}, the input mesh, and \code{pp}.
 Dummy point pattern on a mesh
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 res <- pptomesh(
   X = spatstat.data::bei,
   elev = spatstat.data::bei.extra$elev
@@ -37,4 +38,5 @@ dummypponmesh(
   dimweight = 3,
   thres = 15
 )
+\dontshow{\}) # examplesIf}
 }

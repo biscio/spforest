@@ -20,12 +20,12 @@
 #'   explaining why the cell cannot be split.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' listcovariates <- spforest::beisoilres
 #' X <- spatstat.data::bei
 #' valpts <- lapply(listcovariates,
 #'   FUN = function(i) {
-#'     i[X]
+#'     i[X, drop = FALSE]
 #'   }
 #' )
 #' vecval <- lapply(spforest::beisoilres, FUN = function(i) {
@@ -133,11 +133,11 @@ splitcell <- function(X,
 #'   \code{nsub}, \code{nsup}, \code{scrsplit}, \code{scrdcr} and
 #'   \code{whystop = NULL}.
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' # Same setup as in the examples of splitcell()
 #' listcovariates <- spforest::beisoilres
 #' X <- spatstat.data::bei
-#' valpts <- lapply(listcovariates, FUN = function(i) i[X])
+#' valpts <- lapply(listcovariates, FUN = function(i) i[X, drop = FALSE])
 #' vecval <- lapply(listcovariates, FUN = function(i) c(spatstat.geom::as.matrix.im(i)))
 #' areapixel <- listcovariates[[1]]$xstep * listcovariates[[1]]$ystep
 #'

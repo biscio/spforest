@@ -45,6 +45,7 @@ A 3D plot, in an RGL window, of the manifold with intensity coloring
 Plot manifold intensity
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE) && requireNamespace("RANN", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 res <- pptomesh(
   X = spatstat.data::bei,
   elev = spatstat.data::bei.extra$elev
@@ -57,4 +58,5 @@ plot_manifold_intensity(log(forest + exp(-8)),
   nticks = 10,
   lasttick = TRUE,
 )
+\dontshow{\}) # examplesIf}
 }

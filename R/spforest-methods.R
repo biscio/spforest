@@ -50,7 +50,7 @@ NULL
 #' the number of points, number of covariates, and number of trees used.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -105,7 +105,7 @@ print.spforest <- function(x, ...) {
 #' the intensity is evaluated at the points of \code{object$X}.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' RFI <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -122,7 +122,7 @@ predict.spforest <- function(object, newdata, ...) {
   if (is.null(X)) {
     return(NULL)
   }
-  as.im(object)[X]
+  as.im(object)[X, drop = FALSE]
 }
 
 
@@ -142,7 +142,7 @@ predict.spforest <- function(object, newdata, ...) {
 #' @return Same as \code{\link[spatstat.geom]{plot.im}}.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -174,7 +174,7 @@ plot.spforest <- function(x, ..., main = "Spatial Intensity Forest") {
 #'   \code{x + offset} is plotted instead of \code{x}.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE) && requireNamespace("Rvcg", quietly = TRUE) && requireNamespace("RANN", quietly = TRUE)
 #' res <- pptomesh(X=spatstat.data::bei,
 #' elev= spatstat.data::bei.extra$elev)
 #' forest <- spforest(X = res)
@@ -222,7 +222,7 @@ plot.spforestmesh <- function(x, points = FALSE, colorbar = FALSE, log = FALSE, 
 #' @import spatstat.random
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -257,7 +257,7 @@ as.im.spforest <- function(X, ...) {
 #' combining the information of \code{x} and \code{y}.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forest1 <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -285,9 +285,8 @@ merge.spforest <- function(x, y, ...) {
   if (!identical(x$listcov, y$listcov)) {
     stop("The covariates (listcov) must be the same in both forests.")
   }
-  if (x$X$n != y$X$n) {
-    stop("The point patterns do not appear to be the same in both forests.
-             They have different number of points.")
+  if (!identical(x$X, y$X)) {
+    stop("The point patterns must be identical in both forests.")
   }
 
   output <- list(
@@ -300,6 +299,10 @@ merge.spforest <- function(x, y, ...) {
     p = x$p,
     mtry = x$mtry
   )
+
+  if (is.null(x$listcov)) {
+    output$tesselations <- c(x$tesselations, y$tesselations)
+  }
 
   return(structure(output, class = "spforest"))
 }
@@ -321,7 +324,7 @@ merge.spforest <- function(x, y, ...) {
 #' @return A \code{\link{spforest}[spforest.object]} .
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' bigforest <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -335,20 +338,33 @@ merge.spforest <- function(x, y, ...) {
 #'   whichtrees = c(1, 2)
 #' )
 extractforest <- function(forest, whichtrees) {
-  if (length(whichtrees) == 0 || any(is.na(whichtrees)) ||
+  if (!is.numeric(whichtrees) || length(whichtrees) == 0L || anyNA(whichtrees) ||
     any(whichtrees != floor(whichtrees)) ||
     any(whichtrees < 1 | whichtrees > forest$ntrees)) {
     stop("'whichtrees' must be integer indices between 1 and forest$ntrees (",
       forest$ntrees, ").")
   }
 
-  trees1 <- forest$trees[whichtrees]
-
-  imsubtrees <- lapply(trees1, FUN = function(i) {
-    i$im
-  })
+  tessellation_forest <- is.null(forest$trees)
+  if (tessellation_forest) {
+    if (is.null(forest$tesselations)) {
+      stop("Tree extraction requires the tessellations stored in the forest.")
+    }
+    trees1 <- NULL
+    imsubtrees <- lapply(forest$tesselations[whichtrees], FUN = function(tess) {
+      intensity_from_tess(forest$X, tess, forest$imforest$dim)
+    })
+  } else {
+    trees1 <- forest$trees[whichtrees]
+    imsubtrees <- lapply(trees1, FUN = function(i) {
+      i$im
+    })
+  }
 
   imforest1 <- Reduce("+", imsubtrees) / length(whichtrees)
+  if (!is.null(forest$p) && forest$p != 0) {
+    imforest1 <- imforest1 / forest$p
+  }
 
   output <- list(
     imforest = imforest1,
@@ -360,5 +376,8 @@ extractforest <- function(forest, whichtrees) {
     p = forest$p,
     mtry = forest$mtry
   )
+  if (tessellation_forest) {
+    output$tesselations <- forest$tesselations[whichtrees]
+  }
   return(structure(output, class = "spforest"))
 }

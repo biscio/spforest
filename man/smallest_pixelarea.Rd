@@ -7,14 +7,18 @@
 smallest_pixelarea(x)
 }
 \arguments{
-\item{x}{an im object}
+\item{x}{A list of pixel images of class \code{\link[spatstat.geom]{im.object}},
+or \code{NULL}.}
 }
 \value{
-A number.
+The smallest pixel area among the images, or \code{NULL} if
+\code{x} is \code{NULL}.
 }
 \description{
 Find the small pixel area in list of images
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 smallest_pixelarea(spatstat.data::bei.extra)
+\dontshow{\}) # examplesIf}
 }

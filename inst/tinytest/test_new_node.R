@@ -1,3 +1,7 @@
+if (!requireNamespace("spatstat.data", quietly = TRUE)) {
+  exit_file("spatstat.data is required for these tests")
+}
+
 # Tests for spforest:::new_node(), the node constructor used by tesscovtree().
 
 node <- spforest:::new_node(

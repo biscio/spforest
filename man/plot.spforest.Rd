@@ -26,6 +26,7 @@ as an \code{\link[spatstat.geom]{im}} object and then plot it with
 \code{\link[spatstat.geom]{plot.im}}.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 forest <- spforest(
   X = spatstat.data::bei,
   listcovariates = spatstat.data::bei.extra,
@@ -35,4 +36,5 @@ forest <- spforest(
   parallel = FALSE
 )
 plot(forest)
+\dontshow{\}) # examplesIf}
 }

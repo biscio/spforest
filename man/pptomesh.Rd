@@ -21,8 +21,10 @@ a matrix of 3D coordinates of the points projected onto the mesh.
 Build a 3D mesh from points and elevation data
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE) && requireNamespace("fields", quietly = TRUE) && requireNamespace("rgl", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 res <- pptomesh(
   X = spatstat.data::bei,
   elev = spatstat.data::bei.extra$elev
 )
+\dontshow{\}) # examplesIf}
 }

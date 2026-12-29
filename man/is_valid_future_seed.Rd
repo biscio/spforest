@@ -22,9 +22,10 @@ A valid seed is one of:
 \itemize{
 \item \code{NULL}
 \item a single non-missing logical value
-\item a single integer value
-\item a length-7 integer vector representing an L'Ecuyer-CMRG seed, where
-the first element satisfies \code{seed[1] \%\% 10000L == 407L}
+\item a single finite numeric value
+\item a length-7 numeric vector representing an L'Ecuyer-CMRG seed, where
+all elements are finite and the first element satisfies
+\code{seed[1] \%\% 10000L == 407L}
 }
 }
 \examples{

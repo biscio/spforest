@@ -25,6 +25,14 @@ A list of 15 named \code{im} objects on a common 5 m grid
 \item{pH}{Soil pH.}
 }
 }
+\source{
+Soil Maps of Barro Colorado Island 50 ha Plot, ForestGEO,
+\url{https://forestgeo.si.edu/sites/neotropics/barro-colorado-island/bci-maps/bci-soil-maps}.
+Data collected and analysed by Jim Dalling, Robert John, Kyle Harms,
+Robert Stallard and Joe Yavitt. Funding: NSF DEB021104, 021115, 0212284,
+0212818 and OISE 0314581; STRI Soils Initiative and CTFS. Field
+assistance: Paolo Segre and Juan Di Trani.
+}
 \usage{
 beisoilres
 }
@@ -45,5 +53,13 @@ for (i in 3:15) \{
 names(beisoilres) <- names(beisoil)
 save(beisoilres, file = "data/beisoilres.rda", compress = "xz")
 }\if{html}{\out{</div>}}
+}
+\references{
+John, R., Dalling, J.W., Harms, K.E., Yavitt, J.B.,
+Stallard, R.F., Mirabello, M., Hubbell, S.P., Valencia, R., Navarrete, H.,
+Vallejo, M. and Foster, R.B. (2007). Soil nutrients influence spatial
+distributions of tropical tree species. Proceedings of the National
+Academy of Sciences 104(3), 864-869.
+\doi{10.1073/pnas.0604666104}.
 }
 \keyword{datasets}

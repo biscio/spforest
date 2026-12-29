@@ -29,8 +29,10 @@ arguments given in params. If Ntree is not given, it is set to 50 by default.
 The arguments ... are passed to the function \code{\link{spforest}}.
 }
 \examples{
+\dontshow{if (requireNamespace("spatstat.data", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 X <- spatstat.data::bei
 listcovariates <- spatstat.data::bei.extra
 params <- list(mtry = c(1, 2), minpts = c(200, 300, 500), minvol = 50000, Ntree = 10)
 OOBoptim(X = X, listcovariates = listcovariates, params = params, parallel = FALSE)
+\dontshow{\}) # examplesIf}
 }

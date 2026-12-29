@@ -10,7 +10,8 @@ sample_points_manifold(
   faces,
   n,
   weights = TRUE,
-  dimweight = 3
+  dimweight = 3,
+  triarea = NULL
 )
 }
 \arguments{
@@ -25,6 +26,10 @@ sample_points_manifold(
 \item{weights}{Logical, whether to use weights for sampling}
 
 \item{dimweight}{Dimension on which the weights are applied to (1 for x, 2 for y, 3 for z)}
+
+\item{triarea}{Optional numeric vector of triangle areas, one per face. When
+supplied with \code{weights = TRUE}, these areas are used as sampling weights
+instead of the coordinate-based weights.}
 }
 \value{
 A matrix of sampled 3D points of size n x 3.
@@ -33,6 +38,7 @@ A matrix of sampled 3D points of size n x 3.
 Sample points on a mesh
 }
 \examples{
+\dontshow{if (requireNamespace("Rvcg", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 library(Rvcg)
 data("humface")
 
@@ -47,4 +53,5 @@ sample_points_manifold(tricenter,
   weights = TRUE,
   dimweight = 3
 )
+\dontshow{\}) # examplesIf}
 }

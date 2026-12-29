@@ -31,7 +31,7 @@ NULL
 #' the number of points and covariates used.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
 #'   c(spatstat.geom::as.matrix.im(i))
 #' })
@@ -76,7 +76,7 @@ print.sptree <- function(x, ...) {
 #' @return A dataframe representing each node and spit of the intensity tree.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
 #'   c(spatstat.geom::as.matrix.im(i))
 #' })
@@ -116,7 +116,7 @@ summary.sptree <- function(object, fulltree = FALSE, ...) {
 #' and an \code{\link[spatstat.geom]{im}} object.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
 #'   c(spatstat.geom::as.matrix.im(i))
 #' })
@@ -156,7 +156,7 @@ plot.sptree <- function(x, ..., main = "Spatial Intensity Tree") {
 #'   locations).
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
 #'   c(spatstat.geom::as.matrix.im(i))
 #' })
@@ -177,6 +177,6 @@ predict.sptree <- function(object, newdata, ...) {
   if (is.null(X)) {
     return(NULL)
   }
-  object$im[X]
+  object$im[X, drop = FALSE]
 }
 

@@ -18,9 +18,9 @@
 #'   is no longer split. The default \code{-1} disables this criterion.
 #'   Only used when \code{listcovariates} is not \code{NULL}.
 #' @param mtry Controls how many covariates are considered at each split:
-#'   a number in \eqn{[0,1)} if \code{randmtry = TRUE}, otherwise an integer
+#'   a number in \eqn{(0,1]} if \code{randmtry = TRUE}, otherwise an integer
 #'   count of randomly chosen covariates.
-#' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
+#' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be in (0, 1] and
 #' represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
 #' covariates are randomly chosen at each split.
 #' @param p A number in \eqn{[0,1)}
@@ -92,7 +92,7 @@
 #'   estimation of spatial point processes by random forests.
 #'   arXiv:2511.09307. \url{https://arxiv.org/abs/2511.09307}
 #'
-#' @examples
+#' @examplesIf requireNamespace("spatstat.data", quietly = TRUE)
 #' forestwithcov <- spforest(
 #'   X = spatstat.data::bei,
 #'   listcovariates = spatstat.data::bei.extra,
@@ -105,7 +105,7 @@
 #' forestwithoutcov <- spforest(
 #'   X = spatstat.data::bei,
 #'   gamma = 50,
-#'   dimyx = c(51,  01),
+#'   dimyx = c(51, 101),
 #'   Ntree = 50,
 #'   parallel = FALSE
 #' )
@@ -124,7 +124,7 @@ spforest <- function(X,
                      Ntree = 10,
                      minpts = spatstat.geom::npoints(X) / 10,
                      minvol = -1,
-                     mtry = floor(0.7*length(listcovariates)),
+                     mtry = max(1L, floor(0.7 * length(listcovariates))),
                      randmtry = FALSE,
                      p = 0,
                      score = "lcv",
@@ -167,6 +167,12 @@ spforest <- function(X,
       parallel = parallel
     ))
   }
+
+  if (!is.list(listcovariates) || length(listcovariates) == 0L ||
+    !all(vapply(listcovariates, spatstat.geom::is.im, logical(1)))) {
+    stop("listcovariates must be a non-empty list of im objects.")
+  }
+  check_mtry(mtry, length(listcovariates), randmtry)
 
   # NB: cannot write lapply(listcovariates, imfcttoreal, X = X): lapply's first
   # formal is also named X, so the named X = X would capture the ppp and push

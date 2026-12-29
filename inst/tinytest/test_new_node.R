@@ -38,7 +38,7 @@ expect_true(is.na(node$scrdcr))
 
 # every node of a real tree has the same fields (guard against field drift)
 vecval0 <- lapply(spatstat.data::bei.extra, FUN = function(i) {
-  c(as.matrix.im(i))
+  c(spatstat.geom::as.matrix.im(i))
 })
 arbre <- tesscovtree(
   X = spatstat.data::bei,

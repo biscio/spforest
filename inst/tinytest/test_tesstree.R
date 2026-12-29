@@ -2,7 +2,7 @@
 
 ## Part I ----
 vecval0 <- lapply(spatstat.data::bei.extra, FUN = function(i) {
-  c(as.matrix.im(i))
+  c(spatstat.geom::as.matrix.im(i))
 })
 
 expect_silent(
@@ -13,7 +13,7 @@ expect_silent(
     dimcov = beisoilres[[1]]$dim,
     covrangex = beisoilres[[1]]$xrange,
     covrangey = beisoilres[[1]]$yrange,
-    listcovariates = bei.extra,
+    listcovariates = spatstat.data::bei.extra,
     mtry = 1,
     randmtry = TRUE,
     minpts = 1000

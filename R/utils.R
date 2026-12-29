@@ -83,6 +83,10 @@ rand_covar <- function(listcovariates, mtry = 1, randmtry = FALSE) {
       stop("mtry is strictly larger than one.
            Decrease it or set randmtry to FALSE")
     }
+    if (mtry <= 0) {
+      stop("mtry must be strictly positive when randmtry = TRUE.
+           Increase it or set randmtry to FALSE")
+    }
     while (nbcov == 0) {
       usedcov <- stats::rbinom(
         n = length(listcovariates),
@@ -129,7 +133,7 @@ rand_covar <- function(listcovariates, mtry = 1, randmtry = FALSE) {
 #'
 #' @examples
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
-#'   c(as.matrix.im(i))
+#'   c(spatstat.geom::as.matrix.im(i))
 #' })
 #' arbre <- tesscovtree(
 #'   X = spatstat.data::bei,
@@ -229,7 +233,7 @@ findparent <- function(ID, idleft, idright) {
 #'
 #' @examples
 #' Z <- beisoilres[[1]]
-#' X <- bei
+#' X <- spatstat.data::bei
 #' Y <- cut(Z, quantile(Z), include.lowest = TRUE)
 #' plot(Y)
 #' imfcttoreal(Z = Y, X = X)

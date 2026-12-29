@@ -48,5 +48,4 @@ Suggests:
     spatstat.data,
     tinytest
 VignetteBuilder: knitr
-Config/roxygen2/version: 7.3.2
-RoxygenNote: 7.3.2
+Config/roxygen2/version: 8.1.2

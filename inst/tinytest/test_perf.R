@@ -16,7 +16,7 @@ foo1 <- spforest(
   parallel = FALSE
 )
 
-expect_true(max(abs(as.im(foo1) - z500sin)) < 0.002)
+expect_true(max(abs(spatstat.geom::as.im(foo1) - z500sin)) < 0.002)
 
 vipfoo1 <- sapply(
   X = seq_along(foo1$listcov),

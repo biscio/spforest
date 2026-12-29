@@ -182,7 +182,7 @@ plot.spforest <- function(x, ..., main = "Spatial Intensity Forest") {
 #' plot(log(forest+exp(-8)))
 plot.spforestmesh <- function(x, points = FALSE, colorbar = FALSE, log = FALSE, offset = exp(-8), ...) {
   if (!requireNamespace("rgl", quietly = TRUE)) {
-    stop("The package RANN must be installed.")
+    stop("The package rgl must be installed.")
   }
 
   if (!is(x, "spforestmesh")) {
@@ -231,7 +231,7 @@ plot.spforestmesh <- function(x, points = FALSE, colorbar = FALSE, log = FALSE, 
 #'   mtry = 1,
 #'   parallel = FALSE
 #' )
-#' as.im(forest)
+#' spatstat.geom::as.im(forest)
 as.im.spforest <- function(X, ...) {
   X$imforest
 }
@@ -276,11 +276,14 @@ as.im.spforest <- function(X, ...) {
 #' )
 #' merge(forest1, forest2)
 merge.spforest <- function(x, y, ...) {
-  if (x$p != y$p) {
+  if (!identical(x$p, y$p)) {
     stop("The parameter p must be the same in both forests.")
   }
-  if (x$mtry != y$mtry) {
+  if (!identical(x$mtry, y$mtry)) {
     stop("The parameter mtry must be the same in both forests.")
+  }
+  if (!identical(x$listcov, y$listcov)) {
+    stop("The covariates (listcov) must be the same in both forests.")
   }
   if (x$X$n != y$X$n) {
     stop("The point patterns do not appear to be the same in both forests.
@@ -329,9 +332,16 @@ merge.spforest <- function(x, y, ...) {
 #' )
 #' smallforest <- extractforest(
 #'   forest = bigforest,
-#'   whichtrees = c(2, 5)
+#'   whichtrees = c(1, 2)
 #' )
 extractforest <- function(forest, whichtrees) {
+  if (length(whichtrees) == 0 || any(is.na(whichtrees)) ||
+    any(whichtrees != floor(whichtrees)) ||
+    any(whichtrees < 1 | whichtrees > forest$ntrees)) {
+    stop("'whichtrees' must be integer indices between 1 and forest$ntrees (",
+      forest$ntrees, ").")
+  }
+
   trees1 <- forest$trees[whichtrees]
 
   imsubtrees <- lapply(trees1, FUN = function(i) {

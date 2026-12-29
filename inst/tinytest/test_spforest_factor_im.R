@@ -9,7 +9,7 @@ expect_silent(
 )
 
 expect_true(
-  is.im(convertedim)
+  spatstat.geom::is.im(convertedim)
 )
 
 expect_true(
@@ -30,7 +30,7 @@ expect_silent(
 
 expect_silent(
   foo <- spforest(
-    X = bei,
+    X = spatstat.data::bei,
     listcovariates = facbei,
     Ntree = 2,
     mtry = 10,

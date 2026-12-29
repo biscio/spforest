@@ -69,7 +69,7 @@ expect_inherits(current = OOBscr(forest = forest), class = "numeric")
 A <- tesscovforest(
   X = spatstat.data::bei,
   listcovariates = lapply(beisoilres, FUN = function(i) {
-    as.im(i, dimyx = c(10, 20))
+    spatstat.geom::as.im(i, dimyx = c(10, 20))
   }),
   Ntree = 10,
   minpts = 100,

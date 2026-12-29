@@ -33,7 +33,7 @@ NULL
 #'
 #' @examples
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
-#'   c(as.matrix.im(i))
+#'   c(spatstat.geom::as.matrix.im(i))
 #' })
 #' arbre <- tesscovtree(
 #'   X = spatstat.data::bei,
@@ -65,7 +65,6 @@ print.sptree <- function(x, ...) {
     "Spatial intensity tree with", length(x$tree),
     "nodes and", nb_termnode, "terminal nodes.", "\n"
   )
-  cat("The used covariates were in the object TODO", ".")
 }
 
 #' Summary of a spatial intensity tree
@@ -79,7 +78,7 @@ print.sptree <- function(x, ...) {
 #'
 #' @examples
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
-#'   c(as.matrix.im(i))
+#'   c(spatstat.geom::as.matrix.im(i))
 #' })
 #' arbre <- tesscovtree(
 #'   X = spatstat.data::bei,
@@ -119,7 +118,7 @@ summary.sptree <- function(object, fulltree = F, ...) {
 #'
 #' @examples
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
-#'   c(as.matrix.im(i))
+#'   c(spatstat.geom::as.matrix.im(i))
 #' })
 #' arbre <- tesscovtree(
 #'   X = spatstat.data::bei,
@@ -159,7 +158,7 @@ plot.sptree <- function(x, ..., main = "Spatial Intensity Tree") {
 #'
 #' @examples
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
-#'   c(as.matrix.im(i))
+#'   c(spatstat.geom::as.matrix.im(i))
 #' })
 #' arbre <- tesscovtree(
 #'   X = spatstat.data::bei,

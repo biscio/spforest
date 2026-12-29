@@ -41,11 +41,6 @@ score.split <- function(n1, n2, W1area, W2area, score = "lcv") {
     # Poisson entropy (idem lcv without the -1)
     ent = ifelse(n1 >= 1, n1 * log(n1 / W1area), 0) +
       ifelse(n2 >= 1, n2 * log(n2 / W2area), 0),
-    # star discrepancy
-    star = {
-      n <- n1 + n2
-      abs(n1 / n - W1area / (W1area + W2area))
-    },
     # integrated square error (negated, since the score is maximised)
     ise = -n1^2 / W1area - n2^2 / W2area,
     # CV integrated square error
@@ -78,7 +73,11 @@ score.pp <- function(n0, W0area, score = "lcv") {
       val
     },
     lcv2 = ifelse(n0 > 1, n0 * log((n0 - 1) / W0area), -Inf),
-    #TODO: implement ent star ise and isecv
-    rep(0, length(n0))
+    # Poisson entropy (idem lcv without the -1)
+    ent = ifelse(n0 >= 1, n0 * log(n0 / W0area), 0),
+    # integrated square error (negated, since the score is maximised)
+    ise = -n0^2 / W0area,
+    # CV integrated square error
+    isecv = -(n0^2 - 2 * n0) / W0area
   )
 }

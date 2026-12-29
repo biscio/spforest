@@ -42,7 +42,7 @@
 #'
 #' @examples
 #' Z <- tesstree(
-#'   X = bei,
+#'   X = spatstat.data::bei,
 #'   gamma = 100,
 #'   dimyx = c(101, 201),
 #'   test.connected = FALSE
@@ -162,7 +162,7 @@ tesstree <- function(X,
 #'
 #' @examples
 #' vecval0 <- lapply(beisoilres, FUN = function(i) {
-#'   c(as.matrix.im(i))
+#'   c(spatstat.geom::as.matrix.im(i))
 #' })
 #' mytree <- tesscovtree(
 #'   X = spatstat.data::bei,

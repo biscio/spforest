@@ -175,6 +175,7 @@ plot.spforest <- function(x, ..., main = "Spatial Intensity Forest") {
 #' @export
 #'
 #' @examples
+#' options(rgl.useNULL = TRUE) # to run headless (e.g. on a CI server)
 #' res <- pptomesh(X=spatstat.data::bei,
 #' elev= spatstat.data::bei.extra$elev)
 #' forest <- spforest(X = res)

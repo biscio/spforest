@@ -29,6 +29,7 @@ coloured according to its estimated intensity (\code{tridensity}), using
 \code{x + offset} is plotted instead of \code{x}.
 }
 \examples{
+options(rgl.useNULL = TRUE) # to run headless (e.g. on a CI server)
 res <- pptomesh(X=spatstat.data::bei,
 elev= spatstat.data::bei.extra$elev)
 forest <- spforest(X = res)

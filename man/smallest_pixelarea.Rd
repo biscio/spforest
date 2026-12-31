@@ -2,18 +2,20 @@
 % Please edit documentation in R/utils.R
 \name{smallest_pixelarea}
 \alias{smallest_pixelarea}
-\title{Find the small pixel area in list of images}
+\title{Find the smallest pixel area in a list of images}
 \usage{
 smallest_pixelarea(x)
 }
 \arguments{
-\item{x}{an im object}
+\item{x}{A list of pixel images (\code{\link[spatstat.geom]{im.object}}),
+or \code{NULL}.}
 }
 \value{
-A number.
+The smallest pixel area among the images in \code{x},
+or \code{NULL} if \code{x} is \code{NULL}.
 }
 \description{
-Find the small pixel area in list of images
+Find the smallest pixel area in a list of images
 }
 \examples{
 smallest_pixelarea(spatstat.data::bei.extra)

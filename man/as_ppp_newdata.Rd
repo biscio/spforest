@@ -22,6 +22,6 @@ Internal helper shared by \code{\link{predict.spforest}},
 \code{NULL} returns the training pattern, a \code{ppp} is returned as-is
 (an empty one becomes \code{NULL}), a length-2 vector \code{c(x, y)} or a
 two-column matrix gives point locations in the window of the training
-pattern.
+pattern. Any other input raises an error.
 }
 \keyword{internal}

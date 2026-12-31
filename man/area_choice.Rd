@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils.R
 \name{area_choice}
 \alias{area_choice}
-\title{Minimum Area for stopping criterion by rule of thumb}
+\title{Minimum area for the stopping criterion by rule of thumb}
 \usage{
 area_choice(X)
 }
@@ -14,7 +14,7 @@ as a \code{\link[spatstat.geom]{ppp.object}}.}
 A number.
 }
 \description{
-Minimum Area for stopping criterion by rule of thumb
+Minimum area for the stopping criterion by rule of thumb
 }
 \examples{
 area_choice(spatstat.random::rpoispp(100))

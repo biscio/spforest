@@ -132,9 +132,11 @@ rand_covar <- function(listcovariates, mtry = 1, randmtry = FALSE) {
 #' Tree prediction for importance
 #'
 #' @param object A spatial intensity tree returned
-#' by tesscovtree of tesstree functions
-#' @param newdata a xy vector or a ppp object
-#' @param ... Additional argument
+#' by \code{\link{tesscovtree}}
+#' @param newdata An xy vector \code{c(x, y)}, a two-column matrix of
+#' coordinates, or a \code{\link[spatstat.geom]{ppp.object}}. If missing,
+#' the points of \code{object$X} are used.
+#' @param ... Additional arguments
 #'
 #' @details
 #' To compute the importance, we need to keep the structure
@@ -205,18 +207,18 @@ predicttree <- function(object, newdata, ...) {
 #' Find the parent of a node in a binary tree
 #'
 #' Given node IDs and the left/right daughter ID vectors of the tree, returns
-#' the parent node ID (or \code{NULL} when it cannot be found unambiguously).
-#' Internal helper.
+#' the parent node ID (or \code{NA_integer_} when it cannot be found
+#' unambiguously). Internal helper.
 #'
 #' @param ID Integer vector of node IDs to look up.
 #' @param idleft Integer vector of left-daughter IDs, one per node.
 #' @param idright Integer vector of right-daughter IDs, one per node.
 #'
-#' @returns Integer vector of parent IDs, same length as \code{ID}, with
-#'   \code{NULL} where no unique parent exists.
+#' @return Integer vector of parent IDs, same length as \code{ID}, with
+#'   \code{NA_integer_} where no unique parent exists.
 #' @keywords internal
 findparent <- function(ID, idleft, idright) {
-  sapply(ID, FUN = function(i) {
+  vapply(ID, FUN = function(i) {
     if (i %% 2 == 0) {
       parent <- which(i == idleft)
     } else {
@@ -224,11 +226,10 @@ findparent <- function(ID, idleft, idright) {
     }
 
     if (length(parent) != 1) {
-      return(NULL)
-    } else {
-      return(parent)
+      return(NA_integer_)
     }
-  })
+    parent
+  }, FUN.VALUE = integer(1))
 }
 
 
@@ -241,8 +242,7 @@ findparent <- function(ID, idleft, idright) {
 #' @param Z A pixel image (\code{\link{im.object}}) of type "factor".
 #' @param X The point pattern from which to compute intensity values.
 #'
-#' @returns A real-valued pixel image. If the image is not factor-valued,
-#' meaning that Z$type is not "factor", then the same image is returned.
+#' @return A real-valued pixel image. If \code{Z} is not real-valued meaning that Z$type is "real", the same image is returned unchanged.
 #' @export
 #'
 #' @examples
@@ -269,8 +269,6 @@ imfcttoreal <- function(Z, X) {
 }
 
 
-# Coerce \code{newdata} into a ppp object on the window of \code{object$X}.
-# \code{NULL} falls back to \code{object$X}; a length-2 vector is read as
 #' Convert new data to a \code{ppp} object
 #'
 #' Internal helper shared by \code{\link{predict.spforest}},
@@ -278,7 +276,7 @@ imfcttoreal <- function(Z, X) {
 #' \code{NULL} returns the training pattern, a \code{ppp} is returned as-is
 #' (an empty one becomes \code{NULL}), a length-2 vector \code{c(x, y)} or a
 #' two-column matrix gives point locations in the window of the training
-#' pattern.
+#' pattern. Any other input raises an error.
 #'
 #' @param newdata \code{NULL}, a \code{ppp} object, a numeric vector of length
 #'   2, or a two-column numeric matrix of coordinates.
@@ -295,10 +293,16 @@ as_ppp_newdata <- function(newdata, object) {
     return(if (newdata$n == 0) NULL else newdata)
   }
   if (is.vector(newdata)) {
+    if (!is.numeric(newdata) || length(newdata) != 2) {
+      stop("'newdata' must be a numeric vector of length 2, c(x, y).")
+    }
     return(spatstat.geom::ppp(newdata[1], newdata[2], window = object$X$window))
   }
   if (is.matrix(newdata)) {
+    if (!is.numeric(newdata) || ncol(newdata) != 2) {
+      stop("'newdata' must be a numeric matrix with two columns.")
+    }
     return(spatstat.geom::ppp(newdata[, 1], newdata[, 2], window = object$X$window))
   }
-  stop("newdata must be a vector, a matrix or a ppp object")
+  stop("'newdata' must be a vector of length 2, a two-column matrix or a ppp object.")
 }

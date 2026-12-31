@@ -9,14 +9,17 @@ rand_covar(listcovariates, mtry = 1, randmtry = FALSE)
 \arguments{
 \item{listcovariates}{list of covariates used}
 
-\item{mtry}{Probability of choosing a covariate.}
+\item{mtry}{If \code{randmtry = TRUE}, the probability (in \code{[0, 1]})
+of using each covariate at each split. If \code{randmtry = FALSE}
+(default), the number of covariates randomly chosen at each split.}
 
 \item{randmtry}{Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
 represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
 covariates are randomly chosen at each split.}
 }
 \value{
-a vector of 0 and 1
+A vector of 0s and 1s of the same length as \code{listcovariates},
+indicating which covariates are used at a split.
 }
 \description{
 Randomise input for tree

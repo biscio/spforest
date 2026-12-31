@@ -15,11 +15,11 @@ findparent(ID, idleft, idright)
 }
 \value{
 Integer vector of parent IDs, same length as \code{ID}, with
-\code{NULL} where no unique parent exists.
+\code{NA_integer_} where no unique parent exists.
 }
 \description{
 Given node IDs and the left/right daughter ID vectors of the tree, returns
-the parent node ID (or \code{NULL} when it cannot be found unambiguously).
-Internal helper.
+the parent node ID (or \code{NA_integer_} when it cannot be found
+unambiguously). Internal helper.
 }
 \keyword{internal}

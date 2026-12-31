@@ -8,11 +8,13 @@ predicttree(object, newdata, ...)
 }
 \arguments{
 \item{object}{A spatial intensity tree returned
-by tesscovtree of tesstree functions}
+by \code{\link{tesscovtree}}}
 
-\item{newdata}{a xy vector or a ppp object}
+\item{newdata}{An xy vector \code{c(x, y)}, a two-column matrix of
+coordinates, or a \code{\link[spatstat.geom]{ppp.object}}. If missing,
+the points of \code{object$X} are used.}
 
-\item{...}{Additional argument}
+\item{...}{Additional arguments}
 }
 \value{
 A numeric vector with the predicted intensity at each location of

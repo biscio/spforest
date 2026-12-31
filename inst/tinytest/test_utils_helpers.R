@@ -41,4 +41,16 @@ idleft <- c(2, 4, 6)
 idright <- c(3, 5, 7)
 expect_equal(spforest:::findparent(c(2, 3), idleft, idright), c(1L, 1L))
 expect_equal(spforest:::findparent(c(6, 7), idleft, idright), c(3L, 3L))
-expect_equal(spforest:::findparent(1, idleft, idright), list(NULL)) # root has no parent
+# root has no parent: NA_integer_, result stays an integer vector
+fp <- spforest:::findparent(c(1, 6), idleft, idright)
+expect_true(is.integer(fp) && length(fp) == 2)
+expect_equal(fp, c(NA_integer_, 3L))
+
+# rand_covar ----------------------------------------------------------------
+
+# an empty list of covariates is an error, not an infinite loop
+expect_error(rand_covar(list(), mtry = 0.5, randmtry = TRUE))
+expect_error(rand_covar(list(), mtry = 1))
+# a fractional mtry with randmtry = FALSE is an error
+expect_error(rand_covar(list(1, 1, 1), mtry = 1.5))
+expect_length(rand_covar(list(1, 1, 1), mtry = 1), 3)

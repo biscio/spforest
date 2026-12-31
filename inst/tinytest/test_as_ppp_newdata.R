@@ -35,5 +35,14 @@ expect_equal(out_mat$n, 3)
 expect_equal(out_mat$x, c(1, 2, 3))
 expect_equal(out_mat$y, c(4, 5, 6))
 
+# vectors that are not of length 2 are an error (a length-1 vector used to
+# silently produce an empty pattern)
+expect_error(spforest:::as_ppp_newdata(c(1), object))
+expect_error(spforest:::as_ppp_newdata(c(1, 2, 3), object))
+
+# matrices without exactly two columns are an error
+expect_error(spforest:::as_ppp_newdata(cbind(c(1, 2)), object))
+expect_error(spforest:::as_ppp_newdata(cbind(c(1, 2), c(3, 4), c(5, 6)), object))
+
 # anything else is an error
 expect_error(spforest:::as_ppp_newdata(list(a = 1), object))

@@ -12,8 +12,8 @@ imfcttoreal(Z, X)
 \item{X}{The point pattern from which to compute intensity values.}
 }
 \value{
-A real-valued pixel image. If the image is not factor-valued,
-meaning that Z$type is not "factor", then the same image is returned.
+A real-valued pixel image. If \code{Z} is not factor-valued,
+the same image is returned unchanged.
 }
 \description{
 Convert a factor-valued image (\code{\link{im.object}}) to a

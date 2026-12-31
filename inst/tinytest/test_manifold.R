@@ -1,3 +1,5 @@
+options(rgl.useNULL = TRUE)
+
 expect_silent(
   res <- pptomesh(X=spatstat.data::bei,,
                   elev= spatstat.data::bei.extra$elev)

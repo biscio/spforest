@@ -83,14 +83,18 @@ area_choice <- function(X) {
 rand_covar <- function(listcovariates, mtry = 1, randmtry = FALSE) {
   nbcov <- 0
 
+  if (length(listcovariates) == 0) {
+    stop("'listcovariates' must be a non-empty list of covariates.")
+  }
+
   if (randmtry) {
     if (mtry > 1) {
-      stop("mtry is strictly larger than one.
-           Decrease it or set randmtry to FALSE")
+      stop("mtry must be at most one when randmtry = TRUE.
+           Decrease it or set randmtry to FALSE.")
     }
     if (mtry <= 0) {
       stop("mtry must be strictly positive when randmtry = TRUE.
-           Increase it or set randmtry to FALSE")
+           Increase it or set randmtry to FALSE.")
     }
     while (nbcov == 0) {
       usedcov <- stats::rbinom(
@@ -105,7 +109,12 @@ rand_covar <- function(listcovariates, mtry = 1, randmtry = FALSE) {
       stop("mtry is larger than the number of covariates.")
     }
     if (mtry < 1) {
-      stop("mtry is strictly smaller than one. Increase it or set randmtry to TRUE")
+      stop("mtry is strictly smaller than one.
+           Increase it or set randmtry to TRUE.")
+    }
+    if (mtry != floor(mtry)) {
+      stop("mtry must be a whole number of covariates
+           when randmtry = FALSE.")
     }
     usedcov <- sample(
       c(

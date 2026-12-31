@@ -2,24 +2,27 @@
 % Please edit documentation in R/Math.spforest.R
 \name{Math.spforestmesh}
 \alias{Math.spforestmesh}
-\title{Dispatch standard math functions}
+\title{Mathematical functions on manifold forests}
 \usage{
 \method{Math}{spforestmesh}(x, ...)
 }
 \arguments{
-\item{x}{An object of class \code{spforestmesh}}
+\item{x}{An object of class \code{spforestmesh}.}
 
-\item{...}{Additional arguments passed to the function}
+\item{...}{Additional arguments passed to the function,
+e.g. \code{base} for \code{log}.}
 }
 \value{
-An object of class \code{spforestmesh}
+An object of class \code{spforestmesh}.
 }
 \description{
-Dispatch standard math functions
+Apply a mathematical function of the \code{Math} group generic
+(e.g. \code{log}, \code{exp}, \code{sqrt}) to the estimated
+intensities of a \code{spforestmesh} object. The function is applied
+element-wise to the entry \code{tridensity}; the mesh and the point
+pattern are kept unchanged.
 }
 \examples{
-res <- pptomesh(X=spatstat.data::bei,
-elev= spatstat.data::bei.extra$elev)
-forest <- spforest(X = res)
-log(forest+exp(-8))
+forest <- spforest(X = simppface, Ntree = 2)
+log(forest + exp(-8))
 }

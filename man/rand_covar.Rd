@@ -18,7 +18,7 @@ represents the probability to use each covariate at each split. If \code{FALSE},
 covariates are randomly chosen at each split.}
 }
 \value{
-A vector of 0s and 1s of the same length as \code{listcovariates},
+A vector of 0 and 1 of the same length as \code{listcovariates},
 indicating which covariates are used at a split.
 }
 \description{

@@ -2,24 +2,34 @@
 % Please edit documentation in R/Math.spforest.R
 \name{Ops.spforestmesh}
 \alias{Ops.spforestmesh}
-\title{Standard binary operations Ops}
+\title{Arithmetic operations on manifold forests}
 \usage{
 \method{Ops}{spforestmesh}(e1, e2 = NULL)
 }
 \arguments{
-\item{e1}{An object of class \code{spforestmesh}}
-
-\item{e2}{Either a numeric or an object of class \code{spforestmesh}}
+\item{e1, e2}{Objects of class \code{spforestmesh}, or numeric scalars or
+vectors. At least one of \code{e1} and \code{e2} must be a
+\code{spforestmesh} object; if both are, they must share the same mesh.
+If \code{e2} is missing, the unary operation (e.g. \code{-e1}) is
+applied to the estimated intensities of \code{e1}.}
 }
 \value{
-An object of class \code{spforestmesh}
+An object of class \code{spforestmesh}.
 }
 \description{
-Standard binary operations Ops
+Apply an operation of the \code{Ops} group generic (e.g. \code{+},
+\code{-}, \code{*}, \code{/}) to the estimated intensities of
+\code{spforestmesh} objects. The operation is applied element-wise to
+the entry \code{tridensity}; the mesh and the point pattern are kept
+unchanged. Combining two \code{spforestmesh} objects requires that both
+have been estimated on the same mesh; their \code{tridensity} entries
+are then combined element-wise. Comparison operators (\code{==},
+\code{>}, ...) and \code{!} return an object whose \code{tridensity}
+entry is logical.
 }
 \examples{
-res <- pptomesh(X=spatstat.data::bei,
-elev= spatstat.data::bei.extra$elev)
-forest <- spforest(X = res)
+forest <- spforest(X = simppface, Ntree = 2)
 forest + forest
+2 - forest
+log(forest + exp(-8))
 }

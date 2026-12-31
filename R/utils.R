@@ -1,12 +1,14 @@
-#' Find the small pixel area in list of images
+#' Find the smallest pixel area in a list of images
 #'
 #' @importFrom grDevices colorRamp colorRampPalette rgb
 #' @importFrom methods is
 #' @importFrom stats IQR runif sd setNames
 #' @importFrom utils getFromNamespace
-#' @param x an im object
+#' @param x A list of pixel images (\code{\link[spatstat.geom]{im.object}}),
+#' or \code{NULL}.
 #'
-#' @return A number.
+#' @return The smallest pixel area among the images in \code{x},
+#' or \code{NULL} if \code{x} is \code{NULL}.
 #' @export
 #'
 #' @examples
@@ -44,7 +46,7 @@ gamma_choice <- function(X) {
   return(gamma0)
 }
 
-#' Minimum Area for stopping criterion by rule of thumb
+#' Minimum area for the stopping criterion by rule of thumb
 #'
 #' @param X The observed data point pattern,
 #' as a \code{\link[spatstat.geom]{ppp.object}}.
@@ -62,12 +64,15 @@ area_choice <- function(X) {
 #' Randomise input for tree
 #'
 #' @param listcovariates list of covariates used
-#' @param mtry Probability of choosing a covariate.
+#' @param mtry If \code{randmtry = TRUE}, the probability (in \code{[0, 1]})
+#' of using each covariate at each split. If \code{randmtry = FALSE}
+#' (default), the number of covariates randomly chosen at each split.
 #' @param randmtry Logical. If \code{TRUE}, \code{mtry} must be between 0 and 1 and
 #' represents the probability to use each covariate at each split. If \code{FALSE}, \code{mtry}
 #' covariates are randomly chosen at each split.
 #'
-#' @return a vector of 0 and 1
+#' @return A vector of 0 and 1 of the same length as \code{listcovariates},
+#' indicating which covariates are used at a split.
 #' @export
 #'
 #' @examples
@@ -148,14 +153,14 @@ rand_covar <- function(listcovariates, mtry = 1, randmtry = FALSE) {
 #' )
 #' predicttree(object = arbre, newdata = c(100, 100))
 predicttree <- function(object, newdata, ...) {
-  # Test if the covariates are im object
+  # Test if the covariates are im objects
   whichcovim <- unlist(lapply(
     object$listcov,
     spatstat.geom::is.im
   ))
   if (!all(whichcovim)) {
-    stop("It appears that in predict.sptree, the covariates of the
-             tree are not spatstat im objects")
+    stop("It appears that in predicttree, the covariates of the
+             tree are not spatstat im objects.")
   }
 
   X <- if (missing(newdata)) object$X else as_ppp_newdata(newdata, object)
@@ -271,7 +276,7 @@ imfcttoreal <- function(Z, X) {
 #' @param object A fitted \code{spforest} or \code{sptree} object, used for
 #'   its training window.
 #'
-#' @returns A \code{ppp} object, or \code{NULL}.
+#' @return A \code{ppp} object, or \code{NULL}.
 #' @keywords internal
 as_ppp_newdata <- function(newdata, object) {
   if (is.null(newdata)) {

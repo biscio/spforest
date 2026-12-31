@@ -23,10 +23,11 @@ library(spforest)
 #| include: false
 #| message: false
 library(rgl)
-# options(rgl.useNULL = TRUE,
-#         webshot.quiet = TRUE)
-# Suppress the separate rgl window during knitting
-options(rgl.useNULL = TRUE, webshot.quiet = TRUE)
+# Suppress the separate rgl window during knitting.
+# webshot.quiet is left to its default (FALSE) so that rgl warns when
+# the webshot2 snapshot of a scene fails and falls back to rgl.snapshot()
+# (which produces blank images on headless Linux).
+options(rgl.useNULL = TRUE)
 setupKnitr(autoprint = TRUE)
 ```
 
